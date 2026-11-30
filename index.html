@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trenerverktøy - Fotball</title>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #fbc02d;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    nav {
+      display: flex;
+      background: #144718;
+      overflow-x: auto;
+    }
+    nav button {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #d1fae5;
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+    }
+    nav button.active {
+      color: white;
+      border-bottom-color: var(--accent);
+      background: rgba(255,255,255,0.08);
+    }
+    .container { max-width: 800px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    h2, h3 { margin-top: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn:hover { background: var(--primary-light); }
+    .btn-secondary { background: #4b5563; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-small { padding: 6px 10px; font-size: 0.85rem; }
+    .btn-danger { background: #dc2626; }
+    .day-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .day-tabs button { flex: 1; }
+    .day-tabs button.active { background: var(--accent); color: #111; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e8f5e9;
+      color: var(--primary);
+    }
+    .badge-lvl1 { background: #fef3c7; color: #92400e; }
+    .badge-lvl2 { background: #e0f2fe; color: #075985; }
+    .badge-lvl3 { background: #f3f4f6; color: #374151; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .player-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .player-row:last-child { border-bottom: none; }
+    .team-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ Trenerverktøy</h1>
+  <span style="font-size: 0.85rem; opacity: 0.9;">Sesong 2026</span>
+</header>
+
+<nav>
+  <button id="nav-groups" class="active" onclick="showTab('groups')">Treningsgrupper</button>
+  <button id="nav-month" onclick="showTab('month')">Månedens tema</button>
+  <button id="nav-headcoach" onclick="showTab('headcoach')">🔒 Hovedtrener</button>
+</nav>
+
+<div class="container">
+
+  <!-- FANE 1: TRENINGSGRUPPER -->
+  <div id="tab-groups">
+    <div class="grid-3" id="group-selector">
+      <div class="card" style="cursor:pointer;" onclick="selectGroup(1)">
+        <h3>Gruppe 1</h3>
+        <p class="muted" id="g1-count">0 spillere</p>
+        <button class="btn btn-small">Åpne økter →</button>
+      </div>
+      <div class="card" style="cursor:pointer;" onclick="selectGroup(2)">
+        <h3>Gruppe 2</h3>
+        <p class="muted" id="g2-count">0 spillere</p>
+        <button class="btn btn-small">Åpne økter →</button>
+      </div>
+      <div class="card" style="cursor:pointer;" onclick="selectGroup(3)">
+        <h3>Gruppe 3</h3>
+        <p class="muted" id="g3-count">0 spillere</p>
+        <button class="btn btn-small">Åpne økter →</button>
+      </div>
+    </div>
+
+    <div id="group-detail" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 id="detail-group-title" style="margin:0;">Gruppe 1</h2>
+        <span class="badge" id="detail-player-count">0 spillere</span>
+      </div>
+
+      <div class="day-tabs">
+        <button id="btn-day-tirsdag" class="btn btn-outline active" onclick="selectDay('tirsdag')">Tirsdag</button>
+        <button id="btn-day-onsdag" class="btn btn-outline" onclick="selectDay('onsdag')">Onsdag</button>
+        <button id="btn-day-fredag" class="btn btn-outline" onclick="selectDay('fredag')">Fredag</button>
+      </div>
+
+      <div style="background:#f9fafb; padding:14px; border-radius:8px; border:1px solid var(--border);">
+        <h3 id="session-title" style="margin-bottom:8px;">Tirsdagstrening</h3>
+        <p id="session-content" style="white-space: pre-line; margin:0; line-height:1.5;"></p>
+      </div>
+
+      <div style="margin-top:16px;">
+        <h4>Spillere i denne gruppen:</h4>
+        <div id="group-player-list" class="muted">Ingen spillere tildelt denne gruppen enda.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FANE 2: MÅNEDENS TEMA -->
+  <div id="tab-month" class="hidden">
+    <div class="card">
+      <span class="badge" style="margin-bottom:8px;">Månedens fokus</span>
+      <h2 id="display-month-name">Desember</h2>
+      <p><strong>Tema:</strong> <span id="display-month-theme"></span></p>
+      <p><strong>Momenter:</strong></p>
+      <div id="display-month-moments" style="background:#f9fafb; padding:12px; border-radius:8px; white-space:pre-line;"></div>
+    </div>
+  </div>
+
+  <!-- FANE 3: HOVEDTRENER -->
+  <div id="tab-headcoach" class="hidden">
+    <div id="coach-login" class="card">
+      <h3>Logg inn som hovedtrener</h3>
+      <p class="muted">Skriv inn passord for å administrere spillere, generere lag og redigere økter.</p>
+      <input type="password" id="coach-password" placeholder="Passord (standard: trener2026)" />
+      <button class="btn" onclick="loginCoach()">Logg inn</button>
+    </div>
+
+    <div id="coach-dashboard" class="hidden">
+      
+      <!-- SPILLERBANK & GRUPPEFORDELING -->
+      <div class="card">
+        <h3>1. Spillerstall & Gruppefordeling</h3>
+        <p class="muted">Nivå 1 = fremst, Nivå 2 = middels, Nivå 3 = utvikling. Velg hvilken gruppe hver spiller skal trene i.</p>
+        
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px; margin-bottom:10px;">
+          <input type="text" id="new-player-name" placeholder="Navn på spiller" style="margin:0;" />
+          <select id="new-player-level" style="margin:0;">
+            <option value="1">Nivå 1 (Fremst)</option>
+            <option value="2" selected>Nivå 2</option>
+            <option value="3">Nivå 3</option>
+          </select>
+          <button class="btn" onclick="addPlayer()">+ Legg til</button>
+        </div>
+
+        <div id="coach-player-list"></div>
+      </div>
+
+      <!-- LAGGENERATOR -->
+      <div class="card">
+        <h3>2. Generator for jevne lag</h3>
+        <p class="muted">Fordeler spillere automatisk slik at nivå 1, 2 og 3 blir jevnt fordelt på lagene.</p>
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div>
+            <label class="muted">Hvilke spillere?</label>
+            <select id="gen-source">
+              <option value="all">Alle spillere i stallen</option>
+              <option value="1">Kun Gruppe 1</option>
+              <option value="2">Kun Gruppe 2</option>
+              <option value="3">Kun Gruppe 3</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Antall lag (2–6)</label>
+            <select id="gen-count">
+              <option value="2">2 lag</option>
+              <option value="3">3 lag</option>
+              <option value="4" selected>4 lag</option>
+              <option value="5">5 lag</option>
+              <option value="6">6 lag</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" onclick="generateTeams()">Generer jevne lag</button>
+        <div id="generated-teams-output" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- REDIGER ØKTER & MÅNEDENS TEMA -->
+      <div class="card">
+        <h3>3. Rediger ukesøkter (Felles for alle grupper)</h3>
+        <label><strong>Tirsdagstrening:</strong></label>
+        <textarea id="edit-tirsdag" rows="3"></textarea>
+        
+        <label><strong>Onsdagstrening:</strong></label>
+        <textarea id="edit-onsdag" rows="3"></textarea>
+        
+        <label><strong>Fredagstrening:</strong></label>
+        <textarea id="edit-fredag" rows="3"></textarea>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+        <h3>4. Rediger månedens tema</h3>
+        <label><strong>Måned:</strong></label>
+        <input type="text" id="edit-month-name" />
+        <label><strong>Tema:</strong></label>
+        <input type="text" id="edit-month-theme" />
+        <label><strong>Momenter:</strong></label>
+        <textarea id="edit-month-moments" rows="3"></textarea>
+
+        <button class="btn" onclick="saveContent()">Lagre endringer</button>
+      </div>
+
+      <!-- SYNC / EKSPORT TIL GITHUB -->
+      <div class="card" style="background:#fffbeb; border-color:#fde68a;">
+        <h3>5. Del oppdateringer med de andre trenerne (GitHub Sync)</h3>
+        <p class="muted">Endringene dine lagres automatisk på din enhet. For at de andre trenerne skal se endringene på GitHub-lenken, trykk på knappen under og erstatt <code>DEFAULT_DATA</code> øverst i koden på GitHub.</p>
+        <button class="btn btn-secondary" onclick="exportData()">Kopier oppdatert kode til GitHub</button>
+        <textarea id="export-box" rows="4" class="hidden" style="margin-top:10px; font-family:monospace; font-size:0.8rem;"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ==========================================
+  // STANDARDDATA (Lim inn ny eksport her for å synce til alle trenere)
+  // ==========================================
+  const DEFAULT_DATA = {
+    players: [
+      { id: 1, name: "Sander Skjelbred Lie", level: 1, group: 0 },
+      { id: 2, name: "Sander Johansen", level: 2, group: 0 }
+    ],
+    sessions: {
+      tirsdag: "Oppvarming (15 min): Lek med ball / stiv heks med ball.\nHoveddel (30 min): Pasning og mottak i firkant + 3v3 spill på små mål.\nAvslutning (15 min): Fritt spill med fokus på spilleglede.",
+      onsdag: "Oppvarming (15 min): Føring av ball og retningsforandringer.\nHoveddel (30 min): 1v1 og 2v2 dueller med avslutning på mål.\nAvslutning (15 min): Turnering på to baner.",
+      fredag: "Oppvarming (10 min): Rondo (4 mot 1).\nHoveddel (40 min): Smålagsspill / fredagsturnering med fokus på å heie på hverandre.\nAvslutning (10 min): Straffekonkurranse og oppsummering."
+    },
+    month: {
+      name: "Desember",
+      theme: "Sosialt - bli kjent",
+      moments: "• Spilleglede\n• Ha det kjekt sammen på feltet\n• Lære navnene på alle i gruppen og heie på lagkamerater"
+    }
+  };
+
+  // ==========================================
+  // APP-LOGIKK
+  // ==========================================
+  const COACH_PASS = "trener2026";
+  let appData = JSON.parse(localStorage.getItem("fotballApp_v1")) || DEFAULT_DATA;
+  let currentGroup = 1;
+  let currentDay = "tirsdag";
+
+  function saveToLocal() {
+    localStorage.setItem("fotballApp_v1", JSON.stringify(appData));
+    renderAll();
+  }
+
+  function showTab(tab) {
+    ["groups", "month", "headcoach"].forEach(t => {
+      document.getElementById("tab-" + t).classList.add("hidden");
+      document.getElementById("nav-" + t).classList.remove("active");
+    });
+    document.getElementById("tab-" + tab).classList.remove("hidden");
+    document.getElementById("nav-" + tab).classList.add("active");
+  }
+
+  function selectGroup(groupNum) {
+    currentGroup = groupNum;
+    document.getElementById("group-detail").classList.remove("hidden");
+    renderGroupDetail();
+  }
+
+  function selectDay(day) {
+    currentDay = day;
+    ["tirsdag", "onsdag", "fredag"].forEach(d => {
+      document.getElementById("btn-day-" + d).classList.remove("active");
+    });
+    document.getElementById("btn-day-" + day).classList.add("active");
+    renderGroupDetail();
+  }
+
+  function renderGroupDetail() {
+    const groupPlayers = appData.players.filter(p => Number(p.group) === currentGroup);
+    document.getElementById("detail-group-title").innerText = "Gruppe " + currentGroup;
+    document.getElementById("detail-player-count").innerText = groupPlayers.length + " spillere";
+
+    const dayNames = { tirsdag: "Tirsdagstrening", onsdag: "Onsdagstrening", fredag: "Fredagstrening" };
+    document.getElementById("session-title").innerText = dayNames[currentDay];
+    document.getElementById("session-content").innerText = appData.sessions[currentDay];
+
+    const listEl = document.getElementById("group-player-list");
+    if (groupPlayers.length === 0) {
+      listEl.innerHTML = "<span class='muted'>Ingen spillere tildelt denne gruppen enda.</span>";
+    } else {
+      listEl.innerHTML = groupPlayers.map(p => `<span class="badge" style="margin:3px;">${p.name}</span>`).join("");
+    }
+  }
+
+  function loginCoach() {
+    const pass = document.getElementById("coach-password").value;
+    if (pass === COACH_PASS) {
+      document.getElementById("coach-login").classList.add("hidden");
+      document.getElementById("coach-dashboard").classList.remove("hidden");
+      loadCoachFields();
+    } else {
+      alert("Feil passord!");
+    }
+  }
+
+  function addPlayer() {
+    const nameInput = document.getElementById("new-player-name");
+    const levelInput = document.getElementById("new-player-level");
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    appData.players.push({
+      id: Date.now(),
+      name: name,
+      level: Number(levelInput.value),
+      group: 0
+    });
+    nameInput.value = "";
+    saveToLocal();
+  }
+
+  function updatePlayerGroup(id, newGroup) {
+    const player = appData.players.find(p => p.id === id);
+    if (player) {
+      player.group = Number(newGroup);
+      saveToLocal();
+    }
+  }
+
+  function updatePlayerLevel(id, newLevel) {
+    const player = appData.players.find(p => p.id === id);
+    if (player) {
+      player.level = Number(newLevel);
+      saveToLocal();
+    }
+  }
+
+  function deletePlayer(id) {
+    if (!confirm("Fjerne spilleren?")) return;
+    appData.players = appData.players.filter(p => p.id !== id);
+    saveToLocal();
+  }
+
+  function generateTeams() {
+    const source = document.getElementById("gen-source").value;
+    const numTeams = Number(document.getElementById("gen-count").value);
+
+    let pool = [...appData.players];
+    if (source !== "all") {
+      pool = pool.filter(p => Number(p.group) === Number(source));
+    }
+
+    if (pool.length < numTeams) {
+      alert("For få spillere valgt til å lage " + numTeams + " lag!");
+      return;
+    }
+
+    // Sorter etter nivå (1 er fremst), med litt tilfeldig stokking innenfor samme nivå
+    pool.sort((a, b) => a.level - b.level || (Math.random() - 0.5));
+
+    // Snake-draft for jevnest mulig fordeling
+    const teams = Array.from({ length: numTeams }, () => []);
+    pool.forEach((player, index) => {
+      const round = Math.floor(index / numTeams);
+      const teamIndex = round % 2 === 0 ? (index % numTeams) : (numTeams - 1 - (index % numTeams));
+      teams[teamIndex].push(player);
+    });
+
+    const outEl = document.getElementById("generated-teams-output");
+    outEl.innerHTML = teams.map((team, idx) => {
+      const avgLevel = (team.reduce((sum, p) => sum + p.level, 0) / team.length).toFixed(1);
+      return `
+        <div class="team-box">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <strong>Lag ${idx + 1} (${team.length} spillere)</strong>
+            <span class="badge">Snittnivå: ${avgLevel}</span>
+          </div>
+          <div>${team.map(p => `${p.name} <span class="muted">(Nivå ${p.level})</span>`).join(", ")}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function loadCoachFields() {
+    document.getElementById("edit-tirsdag").value = appData.sessions.tirsdag;
+    document.getElementById("edit-onsdag").value = appData.sessions.onsdag;
+    document.getElementById("edit-fredag").value = appData.sessions.fredag;
+    document.getElementById("edit-month-name").value = appData.month.name;
+    document.getElementById("edit-month-theme").value = appData.month.theme;
+    document.getElementById("edit-month-moments").value = appData.month.moments;
+  }
+
+  function saveContent() {
+    appData.sessions.tirsdag = document.getElementById("edit-tirsdag").value;
+    appData.sessions.onsdag = document.getElementById("edit-onsdag").value;
+    appData.sessions.fredag = document.getElementById("edit-fredag").value;
+    appData.month.name = document.getElementById("edit-month-name").value;
+    appData.month.theme = document.getElementById("edit-month-theme").value;
+    appData.month.moments = document.getElementById("edit-month-moments").value;
+    saveToLocal();
+    alert("Endringer lagret!");
+  }
+
+  function exportData() {
+    const box = document.getElementById("export-box");
+    box.classList.remove("hidden");
+    box.value = "const DEFAULT_DATA = " + JSON.stringify(appData, null, 2) + ";";
+    box.select();
+    navigator.clipboard.writeText(box.value);
+    alert("Kode kopiert til utklippstavlen! Lim den inn over DEFAULT_DATA i index.html på GitHub.");
+  }
+
+  function renderAll() {
+    // Oppdater antall på gruppekort
+    [1, 2, 3].forEach(g => {
+      const count = appData.players.filter(p => Number(p.group) === g).length;
+      document.getElementById(`g${g}-count`).innerText = `${count} spillere`;
+    });
+
+    // Oppdater månedens tema
+    document.getElementById("display-month-name").innerText = appData.month.name;
+    document.getElementById("display-month-theme").innerText = appData.month.theme;
+    document.getElementById("display-month-moments").innerText = appData.month.moments;
+
+    // Oppdater spillerliste hos hovedtrener
+    const coachList = document.getElementById("coach-player-list");
+    coachList.innerHTML = appData.players.map(p => `
+      <div class="player-row">
+        <div>
+          <strong>${p.name}</strong>
+          <span class="badge badge-lvl${p.level}">Nivå ${p.level}</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select style="margin:0; padding:6px; width:auto;" onchange="updatePlayerLevel(${p.id}, this.value)">
+            <option value="1" ${p.level === 1 ? "selected" : ""}>Nivå 1</option>
+            <option value="2" ${p.level === 2 ? "selected" : ""}>Nivå 2</option>
+            <option value="3" ${p.level === 3 ? "selected" : ""}>Nivå 3</option>
+          </select>
+          <select style="margin:0; padding:6px; width:auto;" onchange="updatePlayerGroup(${p.id}, this.value)">
+            <option value="0" ${p.group === 0 ? "selected" : ""}>Ikke tildelt</option>
+            <option value="1" ${p.group === 1 ? "selected" : ""}>Gruppe 1</option>
+            <option value="2" ${p.group === 2 ? "selected" : ""}>Gruppe 2</option>
+            <option value="3" ${p.group === 3 ? "selected" : ""}>Gruppe 3</option>
+          </select>
+          <button class="btn btn-danger btn-small" onclick="deletePlayer(${p.id})">✕</button>
+        </div>
+      </div>
+    `).join("");
+
+    renderGroupDetail();
+  }
+
+  renderAll();
+</script>
+
+</body>
+</html>
