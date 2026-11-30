@@ -262,60 +262,44 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    /* Trenerchat & Parole styling */
-    .parole-post {
+    /* Enkel trenerchat */
+    .chat-box {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .parole-post.done {
-      border-left-color: #16a34a;
-      background: #f0fdf4;
-      opacity: 0.88;
+    .chat-msg {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
-    .parole-header {
+    .chat-msg-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
     }
-    .parole-text {
-      white-space: pre-line;
-      margin: 6px 0 10px 0;
-      line-height: 1.5;
-      font-size: 0.96rem;
-    }
-    .parole-post.done .parole-text {
-      text-decoration: line-through;
-      color: #475569;
-    }
-    .comment-list {
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      margin-top: 8px;
-    }
-    .comment-item {
-      background: white;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
-      font-size: 0.88rem;
-    }
-    .comment-form {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .comment-form input {
+    .chat-msg-text {
       margin: 0;
-      padding: 8px 10px;
-      font-size: 0.88rem;
+      white-space: pre-line;
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-row input {
+      margin: 0;
     }
     .hero-banner {
       position: relative;
@@ -478,30 +462,20 @@
       </div>
     </div>
 
-    <!-- 4. TRENERCHAT & PAROLE -->
+    <!-- 4. ENKEL TRENERCHAT -->
     <button class="btn-long-white" onclick="toggleSection('chat-card', 'chat-arrow')">
-      <span>💬 Trenerchat & Parole (<span id="parole-count">0</span> meldinger)</span>
+      <span>💬 Trenerchat (<span id="parole-count">0</span>)</span>
       <span id="chat-arrow">▼</span>
     </button>
 
     <div id="chat-card" class="card hidden">
-      <h3 style="margin-bottom:4px;">Parole & oppgavefordeling</h3>
-      <p class="muted" style="margin-top:0;">Legg ut beskjeder, deleger øvelser/utstyr og kommenter under hver melding.</p>
+      <div id="parole-feed" class="chat-box"></div>
 
-      <div style="background:#eff6ff; padding:12px; border-radius:10px; border:1px solid #bfdbfe; margin-bottom:16px;">
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
-          <input type="text" id="coach-chat-name" placeholder="Ditt navn (f.eks. Tore / Endre)" style="margin:0;" />
-          <select id="coach-chat-tag" style="margin:0;">
-            <option value="📢 Parole">📢 Parole / Beskjed</option>
-            <option value="📋 Oppgave">📋 Oppgave / Delegering</option>
-            <option value="⚽ Utstyr / Bane">⚽ Utstyr / Baneoppsett</option>
-          </select>
-        </div>
-        <textarea id="coach-chat-text" rows="2" placeholder="Skriv beskjed eller oppgave til trenerteamet..." style="margin-bottom:8px;"></textarea>
-        <button class="btn" onclick="addParolePost()">Legg ut i trenerchatten</button>
+      <input type="text" id="coach-chat-name" placeholder="Ditt navn (f.eks. Tore / Endre)" style="margin-bottom:8px;" />
+      <div class="chat-input-row">
+        <input type="text" id="coach-chat-text" placeholder="Skriv en beskjed til trenerne..." onkeydown="if(event.key==='Enter') addParolePost()" />
+        <button class="btn" onclick="addParolePost()">Send</button>
       </div>
-
-      <div id="parole-feed"></div>
     </div>
 
     <!-- 5. RENT FOTBALLBANE-BANNER -->
@@ -668,17 +642,7 @@
     totalSessions: 0,
     lastSessionSnapshot: null,
     lastPointsSnapshot: null,
-    parolePosts: [
-      {
-        id: 1,
-        author: "Hovedtrener",
-        tag: "📢 Parole",
-        text: "Velkommen til ny treningsuke på Stavollen! Skriv inn oppgaver her før øktene slik at alle trenere vet hvilken stasjon de har ansvar for.",
-        time: "Klar til bruk",
-        done: false,
-        comments: []
-      }
-    ],
+    parolePosts: [],
     todaySession: {
       title: "Skadefri + Rondo & pasningskvalitet",
       description: "1. Skadefri oppvarming (15 min): Løpsdrills, balanse, retningsforandringer og lett ballføring.\n2. Possession (25 min): 4v2 / 5v2 rondo i firkant. Fokus på kroppsstilling, orientering før mottak og korte pasninger langs bakken.\n3. Spill (35 min): Possession-spill med jokere over i større banespill (7v7 / 9v9)."
@@ -755,7 +719,6 @@
   let lastGeneratedTeams = [];
   let lastGeneratedMatches = [];
 
-  // Husk trenernavn på denne telefonen
   const savedCoachName = localStorage.getItem("bjarg2014_coach_name") || "";
   document.getElementById("coach-chat-name").value = savedCoachName;
 
@@ -853,119 +816,59 @@
     arrow.innerText = card.classList.contains("hidden") ? "▼" : "▲";
   };
 
-  /* TRENERCHAT & PAROLE FUNKSJONER */
+  /* ENKEL TRENERCHAT */
   window.addParolePost = function() {
     const authorInput = document.getElementById("coach-chat-name");
-    const tagInput = document.getElementById("coach-chat-tag");
     const textInput = document.getElementById("coach-chat-text");
 
     const author = authorInput.value.trim() || "Trener";
     const text = textInput.value.trim();
-    if (!text) {
-      alert("Skriv inn en beskjed eller oppgave først!");
-      return;
-    }
+    if (!text) return;
 
     localStorage.setItem("bjarg2014_coach_name", author);
     if (!appData.parolePosts) appData.parolePosts = [];
 
-    appData.parolePosts.unshift({
+    appData.parolePosts.push({
       id: Date.now(),
       author: author,
-      tag: tagInput.value,
       text: text,
-      time: formatNow(),
-      done: false,
-      comments: []
+      time: formatNow()
     });
 
     textInput.value = "";
     saveData();
   };
 
-  window.toggleParoleDone = function(postId) {
-    const post = (appData.parolePosts || []).find(p => p.id === postId);
-    if (post) {
-      post.done = !post.done;
-      saveData();
-    }
-  };
-
-  window.addParoleComment = function(postId) {
-    const commentInput = document.getElementById("comment-input-" + postId);
-    const authorInput = document.getElementById("coach-chat-name");
-    const commentText = commentInput.value.trim();
-    if (!commentText) return;
-
-    const author = authorInput.value.trim() || "Trener";
-    localStorage.setItem("bjarg2014_coach_name", author);
-
-    const post = (appData.parolePosts || []).find(p => p.id === postId);
-    if (post) {
-      if (!post.comments) post.comments = [];
-      post.comments.push({
-        id: Date.now(),
-        author: author,
-        text: commentText,
-        time: formatNow()
-      });
-      commentInput.value = "";
-      saveData();
-    }
-  };
-
   window.deleteParolePost = function(postId) {
-    if (!confirm("Slette denne meldingen og tilhørende kommentarer?")) return;
+    if (!confirm("Slette denne meldingen?")) return;
     appData.parolePosts = (appData.parolePosts || []).filter(p => p.id !== postId);
     saveData();
   };
 
   function renderParoleFeed() {
     const posts = appData.parolePosts || [];
-    const totalComments = posts.reduce((acc, p) => acc + (p.comments ? p.comments.length : 0), 0);
-    document.getElementById("parole-count").innerText = `${posts.length}${totalComments > 0 ? " + " + totalComments + " svar" : ""}`;
+    document.getElementById("parole-count").innerText = posts.length;
 
     const feedEl = document.getElementById("parole-feed");
     if (posts.length === 0) {
-      feedEl.innerHTML = "<p class='muted'>Ingen meldinger i trenerchatten enda. Skriv en parole eller oppgave over!</p>";
+      feedEl.innerHTML = "<p class='muted' style='margin:0;'>Ingen meldinger enda. Skriv den første under!</p>";
       return;
     }
 
-    feedEl.innerHTML = posts.map(post => {
-      const comments = post.comments || [];
-      return `
-        <div class="parole-post ${post.done ? "done" : ""}">
-          <div class="parole-header">
-            <div>
-              <span class="badge">${escapeHTML(post.tag || "📢 Parole")}</span>
-              <strong style="margin-left:6px;">${escapeHTML(post.author)}</strong>
-              <span class="muted" style="font-size:0.8rem; margin-left:6px;">${escapeHTML(post.time)}</span>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button class="btn btn-small ${post.done ? "btn-success" : "btn-outline"}" onclick="toggleParoleDone(${post.id})">
-                ${post.done ? "✓ Utført" : "Marker utført"}
-              </button>
-              ${isCoachLoggedIn ? `<button class="btn btn-danger btn-small" onclick="deleteParolePost(${post.id})">✕</button>` : ""}
-            </div>
+    feedEl.innerHTML = posts.map(post => `
+      <div class="chat-msg">
+        <div class="chat-msg-header">
+          <div>
+            <strong>${escapeHTML(post.author)}</strong>
+            <span class="muted" style="font-size:0.78rem; margin-left:6px;">${escapeHTML(post.time)}</span>
           </div>
-
-          <div class="parole-text">${escapeHTML(post.text)}</div>
-
-          <div class="comment-list">
-            ${comments.map(c => `
-              <div class="comment-item">
-                <strong>${escapeHTML(c.author)}:</strong> ${escapeHTML(c.text)}
-                <span class="muted" style="font-size:0.76rem; margin-left:6px;">(${escapeHTML(c.time)})</span>
-              </div>
-            `).join("")}
-            <div class="comment-form">
-              <input type="text" id="comment-input-${post.id}" placeholder="Skriv en kommentar..." onkeydown="if(event.key==='Enter') addParoleComment(${post.id})" />
-              <button class="btn btn-small" onclick="addParoleComment(${post.id})">Svar</button>
-            </div>
-          </div>
+          ${isCoachLoggedIn ? `<button class="btn btn-danger btn-small" style="padding:2px 7px; font-size:0.75rem;" onclick="deleteParolePost(${post.id})">✕</button>` : ""}
         </div>
-      `;
-    }).join("");
+        <p class="chat-msg-text">${escapeHTML(post.text)}</p>
+      </div>
+    `).join("");
+
+    feedEl.scrollTop = feedEl.scrollHeight;
   }
 
   /* OPPMØTE & GRUPPER */
@@ -1064,7 +967,7 @@
       document.getElementById("coach-login").classList.add("hidden");
       document.getElementById("coach-dashboard").classList.remove("hidden");
       loadCoachFields();
-      renderParoleFeed(); // Vis sletteknapper på meldinger når hovedtrener er innlogget
+      renderParoleFeed();
     } else {
       alert("Feil passord!");
     }
