@@ -224,11 +224,36 @@
       margin-top: 16px;
     }
     .round-row {
-      padding: 8px 0;
+      padding: 10px 0;
       border-bottom: 1px dashed #cbd5e1;
       font-size: 0.92rem;
     }
     .round-row:last-child { border-bottom: none; }
+    .match-score-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1fae5;
+      margin-top: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .score-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .score-input {
+      width: 52px !important;
+      padding: 6px !important;
+      margin: 0 !important;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
     .today-box {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
@@ -398,7 +423,7 @@
       </div>
     </div>
 
-    <!-- 4. RENT FOTBALLBANE-BANNER UTEN VANNMERKE -->
+    <!-- 4. RENT FOTBALLBANE-BANNER -->
     <div class="hero-banner">
       <img 
         src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1000&q=80" 
@@ -446,10 +471,10 @@
         <button class="btn" onclick="saveTodaySession()">Legg ut dagens økt</button>
       </div>
 
-      <!-- LAGGENERATOR + KAMPOPPSETT -->
+      <!-- LAGGENERATOR + KAMPOPPSETT + RESULTATFØRING -->
       <div class="card">
-        <h3>2. Generator for jevne lag & kampoppsett</h3>
-        <p class="muted">Fordeler spillere jevnt etter nivå og lager automatisk kampoppsett for banene.</p>
+        <h3>2. Generator for jevne lag, kampoppsett & resultater</h3>
+        <p class="muted">Fordeler spillere jevnt etter nivå, lager kampoppsett og lar deg føre inn resultater (3p seier / 1p uavgjort).</p>
         
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
           <div>
@@ -477,10 +502,38 @@
         <div id="generated-teams-output" style="margin-top:16px;"></div>
         <div id="generated-schedule-output"></div>
       </div>
+
+      <!-- INTERN POENGTABELL (KUN SYNLIG FOR HOVEDTRENER) -->
+      <div class="card" style="border-left: 4px solid #f59e0b;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h3 style="margin:0;">3. Intern poengtabell (Kun synlig for deg)</h3>
+            <p class="muted" style="margin:4px 0 0 0;">Sammenlagt poeng fra internkamper (Seier = 3p, Uavgjort = 1p).</p>
+          </div>
+          <button class="btn btn-secondary btn-small" id="undo-points-btn" style="display:none;" onclick="undoLastPoints()">Angre siste poengføring</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Spiller</th>
+                <th>Kamper</th>
+                <th>S</th>
+                <th>U</th>
+                <th>T</th>
+                <th>Poeng</th>
+              </tr>
+            </thead>
+            <tbody id="points-table-body"></tbody>
+          </table>
+        </div>
+      </div>
       
       <!-- SPILLERBANK & GRUPPEFORDELING -->
       <div class="card">
-        <h3>3. Spillerstall (<span id="total-players-badge">49</span> spillere) & Gruppefordeling</h3>
+        <h3>4. Spillerstall (<span id="total-players-badge">49</span> spillere) & Gruppefordeling</h3>
         <p class="muted">Nivå 1 = fremst, Nivå 2 = middels, Nivå 3 = utvikling. Velg treningsgruppe for hver spiller.</p>
         
         <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px; margin-bottom:10px;">
@@ -498,7 +551,7 @@
 
       <!-- REDIGER FASTE UKESØKTER & MÅNEDENS TEMA -->
       <div class="card">
-        <h3>4. Rediger ukesøkter (75 min • Felles for alle grupper)</h3>
+        <h3>5. Rediger ukesøkter (75 min • Felles for alle grupper)</h3>
         <label><strong>Tirsdagstrening:</strong></label>
         <textarea id="edit-tirsdag" rows="4"></textarea>
         
@@ -510,7 +563,7 @@
 
         <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
 
-        <h3>5. Rediger månedens tema</h3>
+        <h3>6. Rediger månedens tema</h3>
         <label><strong>Måned:</strong></label>
         <input type="text" id="edit-month-name" />
         <label><strong>Tema:</strong></label>
@@ -533,60 +586,61 @@
   const DEFAULT_DATA = {
     totalSessions: 0,
     lastSessionSnapshot: null,
+    lastPointsSnapshot: null,
     todaySession: {
       title: "Skadefri + Rondo & pasningskvalitet",
       description: "1. Skadefri oppvarming (15 min): Løpsdrills, balanse, retningsforandringer og lett ballføring.\n2. Possession (25 min): 4v2 / 5v2 rondo i firkant. Fokus på kroppsstilling, orientering før mottak og korte pasninger langs bakken.\n3. Spill (35 min): Possession-spill med jokere over i større banespill (7v7 / 9v9)."
     },
     players: [
-      { id: 1, name: "Aksel Stefansen-Løland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 2, name: "Andreas Hassel Ajaxson", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 3, name: "Aron Os Gangdal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 4, name: "Benjamin Dyrdal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 5, name: "Benjamin Nydal Helgeland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 6, name: "Benjamin Ødegaard", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 7, name: "Eduard-Catalin Ignat", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 8, name: "Elias Hinna-Dalen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 9, name: "Eliot Byrkjeland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 10, name: "Emil Sundgot Gjerstad", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 11, name: "Fredrik Schwalenberg Larsen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 12, name: "Fredrik Tjemsland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 13, name: "Gustav Mæland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 14, name: "Håkon Simpson-Hetlevik", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 15, name: "Isak Johannessen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 16, name: "Jakob Sætre Otterskred", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 17, name: "Jakob Tordal Skar", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 18, name: "Jan Fredrik Ahmer", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 19, name: "Johannes Lien Skeiseid", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 20, name: "Konrad Amble", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 21, name: "Lars Raude Angerman", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 22, name: "Leander Hamre Østevold", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 23, name: "Leandro Dangelo", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 24, name: "Malvin Skulstad Mcintosh", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 25, name: "Marius Brekke-Strandå", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 26, name: "Markus Laastad", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 27, name: "Mats Anders Eikenes Gravdal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 28, name: "Nicholas Sylvester-Davik", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 29, name: "Niklas Bøtun Selland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 30, name: "Nikolai Skjoldal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 31, name: "Noah Tillerli Sirevåg", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 32, name: "Olav Fjeldstad Nerbøvik", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 33, name: "Olav Tønder Antun", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 34, name: "Ole Stephansen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 35, name: "Oliver Henriksen Haga", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 36, name: "Olliver Sulen Bjørkly", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 37, name: "Oscar Twomey", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 38, name: "Phillip Steiner Røssevold", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 39, name: "Sander Angeltvedt", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 40, name: "Sander Johansen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 41, name: "Sander Skjelbred Lie", level: 1, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 42, name: "Sigurd Bruu Raa", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 43, name: "Sigurd Tenfjord", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 44, name: "Sondre Graue Lerøy", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 45, name: "Sondre Mikal Døssland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 46, name: "Theodor Viken Næss", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 47, name: "Tobias Glaser", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 48, name: "Tobias Hansen-Storli", level: 2, group: 0, present: true, attended: 0, missed: 0 },
-      { id: 49, name: "Tobias Strand-Knudsen", level: 2, group: 0, present: true, attended: 0, missed: 0 }
+      { id: 1, name: "Aksel Stefansen-Løland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 2, name: "Andreas Hassel Ajaxson", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 3, name: "Aron Os Gangdal", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 4, name: "Benjamin Dyrdal", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 5, name: "Benjamin Nydal Helgeland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 6, name: "Benjamin Ødegaard", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 7, name: "Eduard-Catalin Ignat", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 8, name: "Elias Hinna-Dalen", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 9, name: "Eliot Byrkjeland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 10, name: "Emil Sundgot Gjerstad", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 11, name: "Fredrik Schwalenberg Larsen", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 12, name: "Fredrik Tjemsland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 13, name: "Gustav Mæland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 14, name: "Håkon Simpson-Hetlevik", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 15, name: "Isak Johannessen", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 16, name: "Jakob Sætre Otterskred", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 17, name: "Jakob Tordal Skar", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 18, name: "Jan Fredrik Ahmer", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 19, name: "Johannes Lien Skeiseid", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 20, name: "Konrad Amble", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 21, name: "Lars Raude Angerman", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 22, name: "Leander Hamre Østevold", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 23, name: "Leandro Dangelo", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 24, name: "Malvin Skulstad Mcintosh", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 25, name: "Marius Brekke-Strandå", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 26, name: "Markus Laastad", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 27, name: "Mats Anders Eikenes Gravdal", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 28, name: "Nicholas Sylvester-Davik", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 29, name: "Niklas Bøtun Selland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 30, name: "Nikolai Skjoldal", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 31, name: "Noah Tillerli Sirevåg", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 32, name: "Olav Fjeldstad Nerbøvik", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 33, name: "Olav Tønder Antun", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 34, name: "Ole Stephansen", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 35, name: "Oliver Henriksen Haga", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 36, name: "Olliver Sulen Bjørkly", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 37, name: "Oscar Twomey", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 38, name: "Phillip Steiner Røssevold", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 39, name: "Sander Angeltvedt", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 40, name: "Sander Johansen", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 41, name: "Sander Skjelbred Lie", level: 1, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 42, name: "Sigurd Bruu Raa", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 43, name: "Sigurd Tenfjord", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 44, name: "Sondre Graue Lerøy", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 45, name: "Sondre Mikal Døssland", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 46, name: "Theodor Viken Næss", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 47, name: "Tobias Glaser", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 48, name: "Tobias Hansen-Storli", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 },
+      { id: 49, name: "Tobias Strand-Knudsen", level: 2, group: 0, present: true, attended: 0, missed: 0, points: 0, wins: 0, draws: 0, losses: 0 }
     ],
     sessions: {
       tirsdag: "1. Skadefri oppvarming (15 min): FIFA 11+ del 1 & 3 (løp, hofte/kjernestyrke, retningsforandringer) + pasningspar.\n2. Possession / Pasning (25 min): Pasningsfirkant med 2 touch og bevegelse etter pasning, går over i 4v2 rondo.\n3. Spill (35 min): Smålagsspill med poeng for 5 pasninger på rad før scoring.",
@@ -606,6 +660,8 @@
   let currentDay = "tirsdag";
   let dbRef = null;
   let isCoachLoggedIn = false;
+  let lastGeneratedTeams = [];
+  let lastGeneratedMatches = [];
 
   const statusEl = document.getElementById("sync-status");
 
@@ -802,7 +858,11 @@
       group: 0,
       present: true,
       attended: 0,
-      missed: 0
+      missed: 0,
+      points: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0
     });
     nameInput.value = "";
     saveData();
@@ -832,43 +892,75 @@
 
   function buildScheduleHTML(numTeams) {
     const schedules = {
-      2: [{ round: "Kampserie", matches: ["Bane 1: Lag 1 – Lag 2"], pause: null }],
+      2: [
+        { round: "Kamp 1", matches: [{ pitch: "Bane 1", t1: 1, t2: 2 }], pause: null },
+        { round: "Kamp 2 (Retur)", matches: [{ pitch: "Bane 1", t1: 2, t2: 1 }], pause: null }
+      ],
       3: [
-        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2"], pause: "Lag 3" },
-        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3"], pause: "Lag 2" },
-        { round: "Runde 3", matches: ["Bane 1: Lag 2 – Lag 3"], pause: "Lag 1" }
+        { round: "Runde 1", matches: [{ pitch: "Bane 1", t1: 1, t2: 2 }], pause: "Lag 3" },
+        { round: "Runde 2", matches: [{ pitch: "Bane 1", t1: 1, t2: 3 }], pause: "Lag 2" },
+        { round: "Runde 3", matches: [{ pitch: "Bane 1", t1: 2, t2: 3 }], pause: "Lag 1" }
       ],
       4: [
-        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: null },
-        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 2 – Lag 4"], pause: null },
-        { round: "Runde 3", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 2 – Lag 3"], pause: null }
+        { round: "Runde 1", matches: [{ pitch: "Bane 1", t1: 1, t2: 2 }, { pitch: "Bane 2", t1: 3, t2: 4 }], pause: null },
+        { round: "Runde 2", matches: [{ pitch: "Bane 1", t1: 1, t2: 3 }, { pitch: "Bane 2", t1: 2, t2: 4 }], pause: null },
+        { round: "Runde 3", matches: [{ pitch: "Bane 1", t1: 1, t2: 4 }, { pitch: "Bane 2", t1: 2, t2: 3 }], pause: null }
       ],
       5: [
-        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: "Lag 5" },
-        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 2 – Lag 5"], pause: "Lag 4" },
-        { round: "Runde 3", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 3 – Lag 5"], pause: "Lag 2" },
-        { round: "Runde 4", matches: ["Bane 1: Lag 1 – Lag 5", "Bane 2: Lag 2 – Lag 4"], pause: "Lag 3" },
-        { round: "Runde 5", matches: ["Bane 1: Lag 2 – Lag 3", "Bane 2: Lag 4 – Lag 5"], pause: "Lag 1" }
+        { round: "Runde 1", matches: [{ pitch: "Bane 1", t1: 1, t2: 2 }, { pitch: "Bane 2", t1: 3, t2: 4 }], pause: "Lag 5" },
+        { round: "Runde 2", matches: [{ pitch: "Bane 1", t1: 1, t2: 3 }, { pitch: "Bane 2", t1: 2, t2: 5 }], pause: "Lag 4" },
+        { round: "Runde 3", matches: [{ pitch: "Bane 1", t1: 1, t2: 4 }, { pitch: "Bane 2", t1: 3, t2: 5 }], pause: "Lag 2" },
+        { round: "Runde 4", matches: [{ pitch: "Bane 1", t1: 1, t2: 5 }, { pitch: "Bane 2", t1: 2, t2: 4 }], pause: "Lag 3" },
+        { round: "Runde 5", matches: [{ pitch: "Bane 1", t1: 2, t2: 3 }, { pitch: "Bane 2", t1: 4, t2: 5 }], pause: "Lag 1" }
       ],
       6: [
-        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: "Lag 5 & 6 (eller Bane 3: Lag 5 – Lag 6)" },
-        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 5 – Lag 6"], pause: "Lag 2 & 4 (eller Bane 3: Lag 2 – Lag 4)" },
-        { round: "Runde 3", matches: ["Bane 1: Lag 2 – Lag 5", "Bane 2: Lag 4 – Lag 6"], pause: "Lag 1 & 3 (eller Bane 3: Lag 1 – Lag 3)" },
-        { round: "Runde 4", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 2 – Lag 6"], pause: "Lag 3 & 5 (eller Bane 3: Lag 3 – Lag 5)" },
-        { round: "Runde 5", matches: ["Bane 1: Lag 1 – Lag 6", "Bane 2: Lag 3 – Lag 5"], pause: "Lag 2 & 4 (eller Bane 3: Lag 2 – Lag 4)" }
+        { round: "Runde 1", matches: [{ pitch: "Bane 1", t1: 1, t2: 2 }, { pitch: "Bane 2", t1: 3, t2: 4 }, { pitch: "Bane 3", t1: 5, t2: 6 }], pause: null },
+        { round: "Runde 2", matches: [{ pitch: "Bane 1", t1: 1, t2: 3 }, { pitch: "Bane 2", t1: 5, t2: 6 }, { pitch: "Bane 3", t1: 2, t2: 4 }], pause: null },
+        { round: "Runde 3", matches: [{ pitch: "Bane 1", t1: 2, t2: 5 }, { pitch: "Bane 2", t1: 4, t2: 6 }, { pitch: "Bane 3", t1: 1, t2: 3 }], pause: null },
+        { round: "Runde 4", matches: [{ pitch: "Bane 1", t1: 1, t2: 4 }, { pitch: "Bane 2", t1: 2, t2: 6 }, { pitch: "Bane 3", t1: 3, t2: 5 }], pause: null },
+        { round: "Runde 5", matches: [{ pitch: "Bane 1", t1: 1, t2: 6 }, { pitch: "Bane 2", t1: 3, t2: 5 }, { pitch: "Bane 3", t1: 2, t2: 4 }], pause: null }
       ]
     };
 
     const rounds = schedules[numTeams] || [];
+    lastGeneratedMatches = [];
+    let matchCounter = 0;
+
+    const roundsHTML = rounds.map(r => {
+      const matchesHTML = r.matches.map(m => {
+        const idx = matchCounter++;
+        lastGeneratedMatches.push({ idx, t1: m.t1, t2: m.t2 });
+        return `
+          <div class="match-score-line">
+            <span><strong>${m.pitch}:</strong> Lag ${m.t1} – Lag ${m.t2}</span>
+            <div class="score-inputs">
+              <input type="number" min="0" id="score-${idx}-1" class="score-input" placeholder="0" />
+              <strong>-</strong>
+              <input type="number" min="0" id="score-${idx}-2" class="score-input" placeholder="0" />
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="round-row">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${r.round}</strong>
+            ${r.pause ? `<span class="badge badge-pause">Pause: ${r.pause}</span>` : ""}
+          </div>
+          ${matchesHTML}
+        </div>
+      `;
+    }).join("");
+
     return `
       <div class="schedule-box">
-        <h4 style="margin-bottom:8px; color:#14532d;">⚽ Forslag til kampoppsett (${numTeams} lag)</h4>
-        ${rounds.map(r => `
-          <div class="round-row">
-            <strong>${r.round}:</strong> ${r.matches.join(" &nbsp;|&nbsp; ")}
-            ${r.pause ? `<span class="badge badge-pause" style="margin-left:6px;">Pause: ${r.pause}</span>` : ""}
-          </div>
-        `).join("")}
+        <h4 style="margin-bottom:4px; color:#14532d;">⚽ Kampoppsett & resultatføring (${numTeams} lag)</h4>
+        <p class="muted" style="margin-top:0; margin-bottom:10px;">Skriv inn mål på kampene som er spilt (blanke felter hoppes over).</p>
+        ${roundsHTML}
+        <div style="margin-top:14px;">
+          <button class="btn btn-success" onclick="saveMatchResults()">🏆 Beregn og lagre poeng til spillerne</button>
+        </div>
       </div>
     `;
   }
@@ -898,6 +990,8 @@
       teams[teamIndex].push(player);
     });
 
+    lastGeneratedTeams = teams;
+
     const outEl = document.getElementById("generated-teams-output");
     outEl.innerHTML = teams.map((team, idx) => {
       const avgLevel = (team.reduce((sum, p) => sum + p.level, 0) / team.length).toFixed(1);
@@ -913,6 +1007,83 @@
     }).join("");
 
     document.getElementById("generated-schedule-output").innerHTML = buildScheduleHTML(numTeams);
+  };
+
+  window.saveMatchResults = function() {
+    if (!lastGeneratedTeams.length || !lastGeneratedMatches.length) return;
+
+    const completedMatches = [];
+    lastGeneratedMatches.forEach(m => {
+      const val1 = document.getElementById(`score-${m.idx}-1`).value;
+      const val2 = document.getElementById(`score-${m.idx}-2`).value;
+      if (val1 !== "" && val2 !== "") {
+        completedMatches.push({
+          t1: m.t1,
+          t2: m.t2,
+          s1: Number(val1),
+          s2: Number(val2)
+        });
+      }
+    });
+
+    if (completedMatches.length === 0) {
+      alert("Skriv inn minst ett kampresultat før du lagrer!");
+      return;
+    }
+
+    if (!confirm(`Lagre poeng for ${completedMatches.length} spilte kamper?\n\nSeier = 3 poeng\nUavgjort = 1 poeng`)) return;
+
+    appData.lastPointsSnapshot = JSON.parse(JSON.stringify(appData.players));
+
+    completedMatches.forEach(cm => {
+      const team1Players = lastGeneratedTeams[cm.t1 - 1] || [];
+      const team2Players = lastGeneratedTeams[cm.t2 - 1] || [];
+
+      let pts1 = 0, pts2 = 0;
+      if (cm.s1 > cm.s2) { pts1 = 3; }
+      else if (cm.s2 > cm.s1) { pts2 = 3; }
+      else { pts1 = 1; pts2 = 1; }
+
+      team1Players.forEach(tp => {
+        const p = appData.players.find(x => x.id === tp.id);
+        if (p) {
+          p.points = (p.points || 0) + pts1;
+          if (pts1 === 3) p.wins = (p.wins || 0) + 1;
+          else if (pts1 === 1) p.draws = (p.draws || 0) + 1;
+          else p.losses = (p.losses || 0) + 1;
+        }
+      });
+
+      team2Players.forEach(tp => {
+        const p = appData.players.find(x => x.id === tp.id);
+        if (p) {
+          p.points = (p.points || 0) + pts2;
+          if (pts2 === 3) p.wins = (p.wins || 0) + 1;
+          else if (pts2 === 1) p.draws = (p.draws || 0) + 1;
+          else p.losses = (p.losses || 0) + 1;
+        }
+      });
+    });
+
+    // Tøm inputfeltene etter lagring så samme kamp ikke lagres dobbelt ved uhell
+    lastGeneratedMatches.forEach(m => {
+      const el1 = document.getElementById(`score-${m.idx}-1`);
+      const el2 = document.getElementById(`score-${m.idx}-2`);
+      if (el1) el1.value = "";
+      if (el2) el2.value = "";
+    });
+
+    saveData();
+    alert("Poengene er lagt til i den interne poengtabellen!");
+  };
+
+  window.undoLastPoints = function() {
+    if (!appData.lastPointsSnapshot) return;
+    if (!confirm("Vil du angre den siste poengregistreringen?")) return;
+
+    appData.players = appData.lastPointsSnapshot;
+    appData.lastPointsSnapshot = null;
+    saveData();
   };
 
   function loadCoachFields() {
@@ -951,6 +1122,11 @@
     const undoBtn = document.getElementById("undo-session-btn");
     undoBtn.style.display = appData.lastSessionSnapshot ? "inline-block" : "none";
 
+    const undoPtsBtn = document.getElementById("undo-points-btn");
+    if (undoPtsBtn) {
+      undoPtsBtn.style.display = appData.lastPointsSnapshot ? "inline-block" : "none";
+    }
+
     const attList = document.getElementById("attendance-list");
     attList.innerHTML = appData.players.map(p => {
       const isPresent = p.present !== false;
@@ -983,6 +1159,37 @@
         </tr>
       `;
     }).join("");
+
+    // Render intern poengtabell (sortert etter flest poeng, deretter flest seire)
+    const pointsBody = document.getElementById("points-table-body");
+    if (pointsBody) {
+      const sortedByPoints = [...appData.players].sort((a, b) => {
+        const ptsDiff = (b.points || 0) - (a.points || 0);
+        if (ptsDiff !== 0) return ptsDiff;
+        const winDiff = (b.wins || 0) - (a.wins || 0);
+        if (winDiff !== 0) return winDiff;
+        return a.name.localeCompare(b.name, "no");
+      });
+
+      pointsBody.innerHTML = sortedByPoints.map((p, idx) => {
+        const w = p.wins || 0;
+        const d = p.draws || 0;
+        const l = p.losses || 0;
+        const matches = w + d + l;
+        const pts = p.points || 0;
+        return `
+          <tr>
+            <td><strong>${idx + 1}.</strong></td>
+            <td><strong>${p.name}</strong></td>
+            <td>${matches}</td>
+            <td style="color:#166534; font-weight:600;">${w}</td>
+            <td>${d}</td>
+            <td style="color:#991b1b;">${l}</td>
+            <td><span class="badge ${pts > 0 ? "pct-high" : ""}"><strong>${pts} p</strong></span></td>
+          </tr>
+        `;
+      }).join("");
+    }
 
     [1, 2, 3].forEach(g => {
       const count = appData.players.filter(p => Number(p.group) === g).length;
