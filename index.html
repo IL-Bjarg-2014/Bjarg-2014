@@ -66,7 +66,7 @@
       border: 1px solid var(--border);
     }
     h2, h3, h4 { margin-top: 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .btn {
       background: var(--primary);
       color: white;
@@ -80,6 +80,8 @@
     .btn:hover { background: var(--primary-light); }
     .btn-success { background: #15803d; }
     .btn-success:hover { background: #166534; }
+    
+    /* DE TRE LANGE HOVEDKNAPPENE PÅ FORSIDEN */
     .btn-today {
       width: 100%;
       background: linear-gradient(135deg, #003366, #0055aa);
@@ -109,8 +111,75 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 10px;
+    }
+    .btn-groups-bar {
+      width: 100%;
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 14px;
     }
+
+    .group-subcard {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .group-subcard:hover, .group-subcard.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    /* FOTBALL-BANNER NEDERST PÅ FORSIDEN */
+    .hero-football {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      height: 210px;
+      background: #0f291e;
+    }
+    .hero-football img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.78);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 34, 68, 0.88) 0%, rgba(0, 34, 68, 0.2) 65%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 20px;
+      color: white;
+    }
+    .hero-overlay h3 {
+      margin: 0 0 4px 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+    .hero-overlay p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
     .btn-secondary { background: #475569; }
     .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
     .btn-small { padding: 6px 10px; font-size: 0.85rem; }
@@ -238,10 +307,10 @@
 
 <div class="container">
 
-  <!-- FANE 1: TRENINGSGRUPPER, DAGENS ØKT & OPPMØTE -->
+  <!-- FANE 1: FORSIDE MED TRE LANGE KNAPPER + FOTBALLBILDE -->
   <div id="tab-groups">
     
-    <!-- DAGENS ØKT KNAPP & VISNING -->
+    <!-- 1. DAGENS ØKT KNAPP & VISNING -->
     <button class="btn-today" onclick="toggleSection('today-session-card', 'today-arrow')">
       <span>📋 Dagens økt – Se plan og forklaring</span>
       <span id="today-arrow">▼</span>
@@ -255,7 +324,7 @@
       <p id="display-today-desc" style="white-space: pre-line; margin:0; line-height:1.55;"></p>
     </div>
 
-    <!-- TRENINGSOPPMØTE KNAPP & OVERSIKT -->
+    <!-- 2. TRENINGSOPPMØTE KNAPP & OVERSIKT -->
     <button class="btn-attendance" onclick="toggleSection('attendance-card', 'att-arrow')">
       <span>✅ Treningsoppmøte (<span id="att-summary-count">49 / 49</span> i dag • <span id="total-sessions-count">0</span> økter logget)</span>
       <span id="att-arrow">▼</span>
@@ -302,48 +371,65 @@
       </div>
     </div>
 
-    <!-- DE 3 TRENINGSGRUPPENE -->
-    <div class="grid-3" id="group-selector">
-      <div class="card" style="cursor:pointer;" onclick="selectGroup(1)">
-        <h3>Gruppe 1</h3>
-        <p class="muted" id="g1-count">0 spillere</p>
-        <button class="btn btn-small">Åpne økter →</button>
+    <!-- 3. TRENINGSGRUPPER (LANG KNAPP SOM DE OVER) -->
+    <button class="btn-groups-bar" onclick="toggleSection('groups-wrapper', 'groups-arrow')">
+      <span>⚽ Treningsgrupper – Velg gruppe og se økter</span>
+      <span id="groups-arrow">▼</span>
+    </button>
+
+    <div id="groups-wrapper" class="card hidden">
+      <div class="grid-3" id="group-selector" style="margin-bottom: 14px;">
+        <div id="card-g1" class="group-subcard" onclick="selectGroup(1)">
+          <h3 style="margin-bottom:4px;">Gruppe 1</h3>
+          <p class="muted" id="g1-count" style="margin:0 0 10px 0;">0 spillere</p>
+          <button class="btn btn-small">Åpne økter →</button>
+        </div>
+        <div id="card-g2" class="group-subcard" onclick="selectGroup(2)">
+          <h3 style="margin-bottom:4px;">Gruppe 2</h3>
+          <p class="muted" id="g2-count" style="margin:0 0 10px 0;">0 spillere</p>
+          <button class="btn btn-small">Åpne økter →</button>
+        </div>
+        <div id="card-g3" class="group-subcard" onclick="selectGroup(3)">
+          <h3 style="margin-bottom:4px;">Gruppe 3</h3>
+          <p class="muted" id="g3-count" style="margin:0 0 10px 0;">0 spillere</p>
+          <button class="btn btn-small">Åpne økter →</button>
+        </div>
       </div>
-      <div class="card" style="cursor:pointer;" onclick="selectGroup(2)">
-        <h3>Gruppe 2</h3>
-        <p class="muted" id="g2-count">0 spillere</p>
-        <button class="btn btn-small">Åpne økter →</button>
-      </div>
-      <div class="card" style="cursor:pointer;" onclick="selectGroup(3)">
-        <h3>Gruppe 3</h3>
-        <p class="muted" id="g3-count">0 spillere</p>
-        <button class="btn btn-small">Åpne økter →</button>
+
+      <!-- DETALJVISNING FOR VALGT GRUPPE -->
+      <div id="group-detail" class="hidden" style="border-top: 1px solid var(--border); padding-top: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 id="detail-group-title" style="margin:0;">Gruppe 1</h2>
+          <span class="badge" id="detail-player-count">0 spillere</span>
+        </div>
+
+        <div class="day-tabs">
+          <button id="btn-day-tirsdag" class="btn btn-outline active" onclick="selectDay('tirsdag')">Tirsdag</button>
+          <button id="btn-day-onsdag" class="btn btn-outline" onclick="selectDay('onsdag')">Onsdag</button>
+          <button id="btn-day-fredag" class="btn btn-outline" onclick="selectDay('fredag')">Fredag</button>
+        </div>
+
+        <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid var(--border);">
+          <h3 id="session-title" style="margin-bottom:8px;">Tirsdagstrening (75 min)</h3>
+          <p id="session-content" style="white-space: pre-line; margin:0; line-height:1.55;"></p>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h4>Spillere i denne gruppen:</h4>
+          <div id="group-player-list" class="muted">Ingen spillere tildelt denne gruppen enda.</div>
+        </div>
       </div>
     </div>
 
-    <!-- DETALJVISNING FOR VALGT GRUPPE -->
-    <div id="group-detail" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 id="detail-group-title" style="margin:0;">Gruppe 1</h2>
-        <span class="badge" id="detail-player-count">0 spillere</span>
-      </div>
-
-      <div class="day-tabs">
-        <button id="btn-day-tirsdag" class="btn btn-outline active" onclick="selectDay('tirsdag')">Tirsdag</button>
-        <button id="btn-day-onsdag" class="btn btn-outline" onclick="selectDay('onsdag')">Onsdag</button>
-        <button id="btn-day-fredag" class="btn btn-outline" onclick="selectDay('fredag')">Fredag</button>
-      </div>
-
-      <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid var(--border);">
-        <h3 id="session-title" style="margin-bottom:8px;">Tirsdagstrening (75 min)</h3>
-        <p id="session-content" style="white-space: pre-line; margin:0; line-height:1.55;"></p>
-      </div>
-
-      <div style="margin-top:16px;">
-        <h4>Spillere i denne gruppen:</h4>
-        <div id="group-player-list" class="muted">Ingen spillere tildelt denne gruppen enda.</div>
+    <!-- FOTBALLRELATERT BILDE UNDER KNAPPENE -->
+    <div class="hero-football">
+      <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80" alt="Fotballbane med flomlys" />
+      <div class="hero-overlay">
+        <h3>IL Bjarg 2014 • Ungdomsfotball</h3>
+        <p>Spilleglede, samhold og utvikling på Stavollen</p>
       </div>
     </div>
+
   </div>
 
   <!-- FANE 2: MÅNEDENS TEMA -->
@@ -675,6 +761,9 @@
 
   window.selectGroup = function(groupNum) {
     currentGroup = groupNum;
+    [1, 2, 3].forEach(g => {
+      document.getElementById("card-g" + g).classList.toggle("selected", g === groupNum);
+    });
     document.getElementById("group-detail").classList.remove("hidden");
     renderGroupDetail();
   };
@@ -792,175 +881,4 @@
       6: [
         { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: "Lag 5 & 6 (eller Bane 3: Lag 5 – Lag 6)" },
         { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 5 – Lag 6"], pause: "Lag 2 & 4 (eller Bane 3: Lag 2 – Lag 4)" },
-        { round: "Runde 3", matches: ["Bane 1: Lag 2 – Lag 5", "Bane 2: Lag 4 – Lag 6"], pause: "Lag 1 & 3 (eller Bane 3: Lag 1 – Lag 3)" },
-        { round: "Runde 4", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 2 – Lag 6"], pause: "Lag 3 & 5 (eller Bane 3: Lag 3 – Lag 5)" },
-        { round: "Runde 5", matches: ["Bane 1: Lag 1 – Lag 6", "Bane 2: Lag 3 – Lag 5"], pause: "Lag 2 & 4 (eller Bane 3: Lag 2 – Lag 4)" }
-      ]
-    };
-
-    const rounds = schedules[numTeams] || [];
-    return `
-      <div class="schedule-box">
-        <h4 style="margin-bottom:8px; color:#14532d;">⚽ Forslag til kampoppsett (${numTeams} lag)</h4>
-        ${rounds.map(r => `
-          <div class="round-row">
-            <strong>${r.round}:</strong> ${r.matches.join(" &nbsp;|&nbsp; ")}
-            ${r.pause ? `<span class="badge badge-pause" style="margin-left:6px;">Pause: ${r.pause}</span>` : ""}
-          </div>
-        `).join("")}
-      </div>
-    `;
-  }
-
-  window.generateTeams = function() {
-    const source = document.getElementById("gen-source").value;
-    const numTeams = Number(document.getElementById("gen-count").value);
-
-    let pool = [...appData.players];
-    if (source === "present") {
-      pool = pool.filter(p => p.present !== false);
-    } else if (source !== "all") {
-      pool = pool.filter(p => Number(p.group) === Number(source));
-    }
-
-    if (pool.length < numTeams) {
-      alert("For få spillere valgt til å lage " + numTeams + " lag!");
-      return;
-    }
-
-    pool.sort((a, b) => a.level - b.level || (Math.random() - 0.5));
-
-    const teams = Array.from({ length: numTeams }, () => []);
-    pool.forEach((player, index) => {
-      const round = Math.floor(index / numTeams);
-      const teamIndex = round % 2 === 0 ? (index % numTeams) : (numTeams - 1 - (index % numTeams));
-      teams[teamIndex].push(player);
-    });
-
-    const outEl = document.getElementById("generated-teams-output");
-    outEl.innerHTML = teams.map((team, idx) => {
-      const avgLevel = (team.reduce((sum, p) => sum + p.level, 0) / team.length).toFixed(1);
-      return `
-        <div class="team-box">
-          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-            <strong>Lag ${idx + 1} (${team.length} spillere)</strong>
-            <span class="badge">Snittnivå: ${avgLevel}</span>
-          </div>
-          <div>${team.map(p => `${p.name} <span class="muted">(Nivå ${p.level})</span>`).join(", ")}</div>
-        </div>
-      `;
-    }).join("");
-
-    document.getElementById("generated-schedule-output").innerHTML = buildScheduleHTML(numTeams);
-  };
-
-  function loadCoachFields() {
-    document.getElementById("edit-today-title").value = appData.todaySession.title;
-    document.getElementById("edit-today-desc").value = appData.todaySession.description;
-    document.getElementById("edit-tirsdag").value = appData.sessions.tirsdag;
-    document.getElementById("edit-onsdag").value = appData.sessions.onsdag;
-    document.getElementById("edit-fredag").value = appData.sessions.fredag;
-    document.getElementById("edit-month-name").value = appData.month.name;
-    document.getElementById("edit-month-theme").value = appData.month.theme;
-    document.getElementById("edit-month-moments").value = appData.month.moments;
-  }
-
-  window.saveContent = function() {
-    appData.sessions.tirsdag = document.getElementById("edit-tirsdag").value;
-    appData.sessions.onsdag = document.getElementById("edit-onsdag").value;
-    appData.sessions.fredag = document.getElementById("edit-fredag").value;
-    appData.month.name = document.getElementById("edit-month-name").value;
-    appData.month.theme = document.getElementById("edit-month-theme").value;
-    appData.month.moments = document.getElementById("edit-month-moments").value;
-    saveData();
-    alert("Endringer lagret og synkronisert!");
-  };
-
-  function renderAll() {
-    document.getElementById("display-today-title").innerText = appData.todaySession.title;
-    document.getElementById("display-today-desc").innerText = appData.todaySession.description;
-
-    const totalCount = appData.players.length;
-    const presentCount = appData.players.filter(p => p.present !== false).length;
-    document.getElementById("att-summary-count").innerText = `${presentCount} / ${totalCount}`;
-    document.getElementById("total-sessions-count").innerText = appData.totalSessions || 0;
-    document.getElementById("stats-sessions-badge").innerText = `${appData.totalSessions || 0} treninger registrert`;
-    document.getElementById("total-players-badge").innerText = totalCount;
-
-    const undoBtn = document.getElementById("undo-session-btn");
-    undoBtn.style.display = appData.lastSessionSnapshot ? "inline-block" : "none";
-
-    const attList = document.getElementById("attendance-list");
-    attList.innerHTML = appData.players.map(p => {
-      const isPresent = p.present !== false;
-      return `
-        <div class="att-item ${isPresent ? "" : "absent"}" onclick="toggleAttendance(${p.id})">
-          <span>${p.name}</span>
-          <span>${isPresent ? "✓" : "✕"}</span>
-        </div>
-      `;
-    }).join("");
-
-    const statsBody = document.getElementById("attendance-stats-body");
-    statsBody.innerHTML = appData.players.map(p => {
-      const attended = p.attended || 0;
-      const missed = p.missed || 0;
-      const total = attended + missed;
-      const pct = total > 0 ? Math.round((attended / total) * 100) : 0;
-      let pctClass = "pct-mid";
-      if (total === 0) pctClass = "";
-      else if (pct >= 80) pctClass = "pct-high";
-      else if (pct < 50) pctClass = "pct-low";
-
-      return `
-        <tr>
-          <td><strong>${p.name}</strong></td>
-          <td>${total}</td>
-          <td style="color:#166534; font-weight:600;">${attended}</td>
-          <td style="color:#991b1b;">${missed}</td>
-          <td><span class="badge ${pctClass}">${total > 0 ? pct + "%" : "-"}</span></td>
-        </tr>
-      `;
-    }).join("");
-
-    [1, 2, 3].forEach(g => {
-      const count = appData.players.filter(p => Number(p.group) === g).length;
-      document.getElementById(`g${g}-count`).innerText = `${count} spillere`;
-    });
-
-    document.getElementById("display-month-name").innerText = appData.month.name;
-    document.getElementById("display-month-theme").innerText = appData.month.theme;
-    document.getElementById("display-month-moments").innerText = appData.month.moments;
-
-    const coachList = document.getElementById("coach-player-list");
-    coachList.innerHTML = appData.players.map(p => `
-      <div class="player-row">
-        <div>
-          <strong>${p.name}</strong>
-          <span class="badge badge-lvl${p.level}">Nivå ${p.level}</span>
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <select style="margin:0; padding:6px; width:auto;" onchange="updatePlayerLevel(${p.id}, this.value)">
-            <option value="1" ${p.level === 1 ? "selected" : ""}>Nivå 1</option>
-            <option value="2" ${p.level === 2 ? "selected" : ""}>Nivå 2</option>
-            <option value="3" ${p.level === 3 ? "selected" : ""}>Nivå 3</option>
-          </select>
-          <select style="margin:0; padding:6px; width:auto;" onchange="updatePlayerGroup(${p.id}, this.value)">
-            <option value="0" ${p.group === 0 ? "selected" : ""}>Ikke tildelt</option>
-            <option value="1" ${p.group === 1 ? "selected" : ""}>Gruppe 1</option>
-            <option value="2" ${p.group === 2 ? "selected" : ""}>Gruppe 2</option>
-            <option value="3" ${p.group === 3 ? "selected" : ""}>Gruppe 3</option>
-          </select>
-          <button class="btn btn-danger btn-small" onclick="deletePlayer(${p.id})">✕</button>
-        </div>
-      </div>
-    `).join("");
-
-    renderGroupDetail();
-  }
-
-  renderAll();
-</script>
-
-</body>
-</html>
+        { round: "Runde 3", matches: ["Bane 1: Lag 2 – Lag 5", "Bane 2: Lag 4 – Lag 6"], pause: "Lag
