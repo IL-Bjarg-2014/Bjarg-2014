@@ -8,7 +8,7 @@
     :root {
       --primary: #003366;      /* Bjarg blå */
       --primary-light: #004c99;
-      --accent: #f59e0b;
+      --accent: #dc2626;       /* Bjarg rød detalj */
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -20,11 +20,24 @@
     header {
       background: var(--primary);
       color: white;
-      padding: 16px 20px;
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-logo {
+      height: 36px;
+      width: auto;
+      background: white;
+      border-radius: 50%;
+      padding: 2px;
+      object-fit: contain;
     }
     header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
     .sync-pill {
@@ -53,7 +66,7 @@
     }
     nav button.active {
       color: white;
-      border-bottom-color: var(--accent);
+      border-bottom-color: #f59e0b;
       background: rgba(255,255,255,0.08);
     }
     .container { max-width: 800px; margin: 20px auto; padding: 0 16px; }
@@ -229,7 +242,7 @@
       border-radius: 14px;
       overflow: hidden;
       margin-top: 18px;
-      height: 210px;
+      height: 225px;
       background: linear-gradient(135deg, #002244 0%, #004c99 100%);
       box-shadow: 0 4px 12px rgba(0, 34, 68, 0.18);
     }
@@ -237,27 +250,36 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 40%;
       display: block;
     }
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(0, 25, 55, 0.88) 15%, rgba(0, 51, 102, 0.25) 75%);
+      background: linear-gradient(to top, rgba(0, 22, 48, 0.88) 12%, rgba(0, 51, 102, 0.1) 70%);
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 18px 20px;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 16px 18px;
       color: white;
     }
     .hero-overlay h3 {
-      margin: 0 0 4px 0;
-      font-size: 1.15rem;
+      margin: 0 0 3px 0;
+      font-size: 1.12rem;
       letter-spacing: 0.3px;
     }
     .hero-overlay p {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #e2e8f0;
+    }
+    .hero-badge-logo {
+      height: 46px;
+      width: auto;
+      background: white;
+      border-radius: 50%;
+      padding: 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 0.9rem; }
@@ -266,7 +288,15 @@
 <body>
 
 <header>
-  <h1>⚽ IL Bjarg 2014</h1>
+  <div class="header-brand">
+    <img 
+      src="https://www.soderbergpartners.no/globalassets/no/formuesradgivning/samarbeid/bjarg-fotball/image-34.svg" 
+      alt="IL Bjarg logo" 
+      class="header-logo"
+      onerror="this.style.display='none'"
+    />
+    <h1>IL Bjarg 2014</h1>
+  </div>
   <span id="sync-status" class="sync-pill">🟡 Kobler til...</span>
 </header>
 
@@ -348,7 +378,6 @@
     </button>
 
     <div id="groups-card" class="card hidden">
-      <!-- Velg gruppe -->
       <div class="group-tabs">
         <button id="btn-grp-1" class="btn btn-outline active" onclick="selectGroup(1)">Gruppe 1 (<span id="g1-tab-count">0</span>)</button>
         <button id="btn-grp-2" class="btn btn-outline" onclick="selectGroup(2)">Gruppe 2 (<span id="g2-tab-count">0</span>)</button>
@@ -360,7 +389,6 @@
         <span class="badge" id="detail-player-count">0 spillere</span>
       </div>
 
-      <!-- Velg treningsdag -->
       <div class="day-tabs">
         <button id="btn-day-tirsdag" class="btn btn-outline active" onclick="selectDay('tirsdag')">Tirsdag</button>
         <button id="btn-day-onsdag" class="btn btn-outline" onclick="selectDay('onsdag')">Onsdag</button>
@@ -378,16 +406,24 @@
       </div>
     </div>
 
-    <!-- 4. FOTBALLBILDE / BANNER UNDER -->
+    <!-- 4. STAVOLLEN IDRETTSPARK BANNER -->
     <div class="hero-banner">
       <img 
-        src="https://images.unsplash.com/photo-1518605368461-1ee7e33022a9?auto=format&fit=crop&w=1000&q=80" 
-        alt="Fotballbane i flomlys" 
+        src="https://www.nordicstadiums.com/wp-content/uploads/2022/01/Stavollen-Idrettspark-IL-Bjarg-a.jpg" 
+        alt="Stavollen Idrettspark - IL Bjarg" 
         onerror="this.style.display='none'"
       />
       <div class="hero-overlay">
-        <h3>IL Bjarg 2014 • Ungdomsfotball</h3>
-        <p>Spilleglede, utvikling og samhold på Stavollen</p>
+        <div>
+          <h3>Stavollen Idrettspark • IL Bjarg 2014</h3>
+          <p>Glede • Respekt • Utvikling • Samhold</p>
+        </div>
+        <img 
+          src="https://www.soderbergpartners.no/globalassets/no/formuesradgivning/samarbeid/bjarg-fotball/image-34.svg" 
+          alt="IL Bjarg" 
+          class="hero-badge-logo"
+          onerror="this.style.display='none'"
+        />
       </div>
     </div>
 
