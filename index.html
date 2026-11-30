@@ -58,7 +58,7 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
       border: 1px solid var(--border);
     }
-    h2, h3 { margin-top: 0; }
+    h2, h3, h4 { margin-top: 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .btn {
       background: var(--primary);
@@ -71,6 +71,8 @@
       font-size: 0.95rem;
     }
     .btn:hover { background: var(--primary-light); }
+    .btn-success { background: #15803d; }
+    .btn-success:hover { background: #166534; }
     .btn-today {
       width: 100%;
       background: linear-gradient(135deg, #003366, #0055aa);
@@ -78,13 +80,28 @@
       border: none;
       padding: 14px 18px;
       border-radius: 10px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 6px rgba(0,51,102,0.2);
+      box-shadow: 0 2px 6px rgba(0,51,102,0.18);
+      margin-bottom: 10px;
+    }
+    .btn-attendance {
+      width: 100%;
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 14px;
     }
     .btn-secondary { background: #475569; }
@@ -106,6 +123,10 @@
     .badge-lvl1 { background: #fef3c7; color: #92400e; }
     .badge-lvl2 { background: #e0f2fe; color: #075985; }
     .badge-lvl3 { background: #f1f5f9; color: #334155; }
+    .badge-pause { background: #fee2e2; color: #991b1b; }
+    .pct-high { background: #dcfce7; color: #166534; }
+    .pct-mid { background: #fef9c3; color: #854d0e; }
+    .pct-low { background: #fee2e2; color: #991b1b; }
     input, select, textarea {
       width: 100%;
       padding: 10px;
@@ -124,6 +145,51 @@
       flex-wrap: wrap;
     }
     .player-row:last-child { border-bottom: none; }
+    .attendance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .att-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+    .att-item.absent {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .stats-table th, .stats-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .stats-table th:first-child, .stats-table td:first-child {
+      text-align: left;
+    }
+    .stats-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--primary);
+    }
     .team-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -131,13 +197,26 @@
       padding: 12px;
       margin-bottom: 10px;
     }
+    .schedule-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .round-row {
+      padding: 8px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 0.92rem;
+    }
+    .round-row:last-child { border-bottom: none; }
     .today-box {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       border-left: 4px solid var(--primary);
       border-radius: 10px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 0.9rem; }
@@ -158,11 +237,11 @@
 
 <div class="container">
 
-  <!-- FANE 1: TRENINGSGRUPPER & DAGENS ØKT -->
+  <!-- FANE 1: TRENINGSGRUPPER, DAGENS ØKT & OPPMØTE -->
   <div id="tab-groups">
     
     <!-- DAGENS ØKT KNAPP & VISNING -->
-    <button class="btn-today" onclick="toggleTodaySession()">
+    <button class="btn-today" onclick="toggleSection('today-session-card', 'today-arrow')">
       <span>📋 Dagens økt – Se plan og forklaring</span>
       <span id="today-arrow">▼</span>
     </button>
@@ -173,6 +252,53 @@
         <span class="badge">75 min</span>
       </div>
       <p id="display-today-desc" style="white-space: pre-line; margin:0; line-height:1.55;"></p>
+    </div>
+
+    <!-- TRENINGSOPPMØTE KNAPP & OVERSIKT -->
+    <button class="btn-attendance" onclick="toggleSection('attendance-card', 'att-arrow')">
+      <span>✅ Treningsoppmøte (<span id="att-summary-count">49 / 49</span> i dag • <span id="total-sessions-count">0</span> økter logget)</span>
+      <span id="att-arrow">▼</span>
+    </button>
+
+    <div id="attendance-card" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 style="margin:0;">1. Kryss ut spillere som mangler i dag</h3>
+          <p class="muted" style="margin:4px 0 0 0;">Trykk på et navn for å markere fravær (rød). Grønn = til stede.</p>
+        </div>
+        <button class="btn btn-outline btn-small" onclick="resetAttendance()">Nullstill avkryssing</button>
+      </div>
+
+      <div id="attendance-list" class="attendance-grid"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-success" onclick="recordSessionAttendance()">💾 Lagre dagens trening i statistikken</button>
+        <button class="btn btn-secondary btn-small" onclick="undoLastSession()" id="undo-session-btn" style="display:none;">Angre siste lagring</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;" />
+
+      <!-- STATISTIKKTABELL -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0;">2. Oppmøteoversikt (Totalt)</h3>
+        <span class="badge" id="stats-sessions-badge">0 treninger registrert</span>
+      </div>
+      <p class="muted" style="margin:4px 0 8px 0;">Oversikt over antall treninger, deltatt, fravær og prosentvis oppmøte.</p>
+
+      <div style="overflow-x:auto;">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Spiller</th>
+              <th>Treninger</th>
+              <th>Deltatt</th>
+              <th>Fravær</th>
+              <th>Oppmøte</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-stats-body"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- DE 3 TRENINGSGRUPPENE -->
@@ -251,14 +377,46 @@
         <textarea id="edit-today-desc" rows="4"></textarea>
         <button class="btn" onclick="saveTodaySession()">Legg ut dagens økt</button>
       </div>
+
+      <!-- LAGGENERATOR + KAMPOPPSETT -->
+      <div class="card">
+        <h3>2. Generator for jevne lag & kampoppsett</h3>
+        <p class="muted">Fordeler spillere jevnt etter nivå og lager automatisk kampoppsett for banene.</p>
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div>
+            <label class="muted">Hvilke spillere?</label>
+            <select id="gen-source">
+              <option value="present" selected>Kun spillere til stede i dag</option>
+              <option value="all">Alle spillere i stallen (49)</option>
+              <option value="1">Kun Gruppe 1</option>
+              <option value="2">Kun Gruppe 2</option>
+              <option value="3">Kun Gruppe 3</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Antall lag (2–6)</label>
+            <select id="gen-count">
+              <option value="2">2 lag (1 bane)</option>
+              <option value="3">3 lag (1 bane + 1 pause)</option>
+              <option value="4" selected>4 lag (2 baner)</option>
+              <option value="5">5 lag (2 baner + 1 pause)</option>
+              <option value="6">6 lag (2–3 baner)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" onclick="generateTeams()">Generer jevne lag & kampoppsett</button>
+        <div id="generated-teams-output" style="margin-top:16px;"></div>
+        <div id="generated-schedule-output"></div>
+      </div>
       
       <!-- SPILLERBANK & GRUPPEFORDELING -->
       <div class="card">
-        <h3>2. Spillerstall & Gruppefordeling</h3>
+        <h3>3. Spillerstall (<span id="total-players-badge">49</span> spillere) & Gruppefordeling</h3>
         <p class="muted">Nivå 1 = fremst, Nivå 2 = middels, Nivå 3 = utvikling. Velg treningsgruppe for hver spiller.</p>
         
         <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px; margin-bottom:10px;">
-          <input type="text" id="new-player-name" placeholder="Navn på spiller" style="margin:0;" />
+          <input type="text" id="new-player-name" placeholder="Navn på ny spiller" style="margin:0;" />
           <select id="new-player-level" style="margin:0;">
             <option value="1">Nivå 1 (Fremst)</option>
             <option value="2" selected>Nivå 2</option>
@@ -268,36 +426,6 @@
         </div>
 
         <div id="coach-player-list"></div>
-      </div>
-
-      <!-- LAGGENERATOR -->
-      <div class="card">
-        <h3>3. Generator for jevne lag</h3>
-        <p class="muted">Fordeler spillere automatisk slik at nivå 1, 2 og 3 blir jevnt fordelt på lagene.</p>
-        
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-          <div>
-            <label class="muted">Hvilke spillere?</label>
-            <select id="gen-source">
-              <option value="all">Alle spillere i stallen</option>
-              <option value="1">Kun Gruppe 1</option>
-              <option value="2">Kun Gruppe 2</option>
-              <option value="3">Kun Gruppe 3</option>
-            </select>
-          </div>
-          <div>
-            <label class="muted">Antall lag (2–6)</label>
-            <select id="gen-count">
-              <option value="2">2 lag</option>
-              <option value="3">3 lag</option>
-              <option value="4" selected>4 lag</option>
-              <option value="5">5 lag</option>
-              <option value="6">6 lag</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn" onclick="generateTeams()">Generer jevne lag</button>
-        <div id="generated-teams-output" style="margin-top:16px;"></div>
       </div>
 
       <!-- REDIGER FASTE UKESØKTER & MÅNEDENS TEMA -->
@@ -340,16 +468,65 @@
 
 <script>
   // ==========================================
-  // STANDARDDATA (Lim inn ny eksport her for å synce til alle trenere)
+  // STANDARDDATA (49 spillere for IL Bjarg 2014)
   // ==========================================
   const DEFAULT_DATA = {
+    totalSessions: 0,
+    lastSessionSnapshot: null,
     todaySession: {
       title: "Skadefri + Rondo & pasningskvalitet",
       description: "1. Skadefri oppvarming (15 min): Løpsdrills, balanse, retningsforandringer og lett ballføring.\n2. Possession (25 min): 4v2 / 5v2 rondo i firkant. Fokus på kroppsstilling, orientering før mottak og korte pasninger langs bakken.\n3. Spill (35 min): Possession-spill med jokere over i større banespill (7v7 / 9v9)."
     },
     players: [
-      { id: 1, name: "Sander Skjelbred Lie", level: 1, group: 0 },
-      { id: 2, name: "Sander Johansen", level: 2, group: 0 }
+      { id: 1, name: "Aksel Stefansen-Løland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 2, name: "Andreas Hassel Ajaxson", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 3, name: "Aron Os Gangdal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 4, name: "Benjamin Dyrdal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 5, name: "Benjamin Nydal Helgeland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 6, name: "Benjamin Ødegaard", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 7, name: "Eduard-Catalin Ignat", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 8, name: "Elias Hinna-Dalen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 9, name: "Eliot Byrkjeland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 10, name: "Emil Sundgot Gjerstad", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 11, name: "Fredrik Schwalenberg Larsen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 12, name: "Fredrik Tjemsland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 13, name: "Gustav Mæland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 14, name: "Håkon Simpson-Hetlevik", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 15, name: "Isak Johannessen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 16, name: "Jakob Sætre Otterskred", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 17, name: "Jakob Tordal Skar", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 18, name: "Jan Fredrik Ahmer", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 19, name: "Johannes Lien Skeiseid", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 20, name: "Konrad Amble", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 21, name: "Lars Raude Angerman", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 22, name: "Leander Hamre Østevold", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 23, name: "Leandro Dangelo", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 24, name: "Malvin Skulstad Mcintosh", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 25, name: "Marius Brekke-Strandå", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 26, name: "Markus Laastad", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 27, name: "Mats Anders Eikenes Gravdal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 28, name: "Nicholas Sylvester-Davik", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 29, name: "Niklas Bøtun Selland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 30, name: "Nikolai Skjoldal", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 31, name: "Noah Tillerli Sirevåg", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 32, name: "Olav Fjeldstad Nerbøvik", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 33, name: "Olav Tønder Antun", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 34, name: "Ole Stephansen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 35, name: "Oliver Henriksen Haga", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 36, name: "Olliver Sulen Bjørkly", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 37, name: "Oscar Twomey", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 38, name: "Phillip Steiner Røssevold", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 39, name: "Sander Angeltvedt", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 40, name: "Sander Johansen", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 41, name: "Sander Skjelbred Lie", level: 1, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 42, name: "Sigurd Bruu Raa", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 43, name: "Sigurd Tenfjord", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 44, name: "Sondre Graue Lerøy", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 45, name: "Sondre Mikal Døssland", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 46, name: "Theodor Viken Næss", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 47, name: "Tobias Glaser", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 48, name: "Tobias Hansen-Storli", level: 2, group: 0, present: true, attended: 0, missed: 0 },
+      { id: 49, name: "Tobias Strand-Knudsen", level: 2, group: 0, present: true, attended: 0, missed: 0 }
     ],
     sessions: {
       tirsdag: "1. Skadefri oppvarming (15 min): FIFA 11+ del 1 & 3 (løp, hofte/kjernestyrke, retningsforandringer) + pasningspar.\n2. Possession / Pasning (25 min): Pasningsfirkant med 2 touch og bevegelse etter pasning, går over i 4v2 rondo.\n3. Spill (35 min): Smålagsspill med poeng for 5 pasninger på rad før scoring.",
@@ -367,12 +544,14 @@
   // APP-LOGIKK
   // ==========================================
   const COACH_PASS = "Bjarg130983";
-  let appData = JSON.parse(localStorage.getItem("bjarg2014_v2")) || DEFAULT_DATA;
+  let appData = JSON.parse(localStorage.getItem("bjarg2014_v5")) || DEFAULT_DATA;
+  if (typeof appData.totalSessions !== "number") appData.totalSessions = 0;
+
   let currentGroup = 1;
   let currentDay = "tirsdag";
 
   function saveToLocal() {
-    localStorage.setItem("bjarg2014_v2", JSON.stringify(appData));
+    localStorage.setItem("bjarg2014_v5", JSON.stringify(appData));
     renderAll();
   }
 
@@ -385,11 +564,61 @@
     document.getElementById("nav-" + tab).classList.add("active");
   }
 
-  function toggleTodaySession() {
-    const card = document.getElementById("today-session-card");
-    const arrow = document.getElementById("today-arrow");
+  function toggleSection(cardId, arrowId) {
+    const card = document.getElementById(cardId);
+    const arrow = document.getElementById(arrowId);
     card.classList.toggle("hidden");
     arrow.innerText = card.classList.contains("hidden") ? "▼" : "▲";
+  }
+
+  function toggleAttendance(id) {
+    const player = appData.players.find(p => p.id === id);
+    if (player) {
+      player.present = player.present === false ? true : false;
+      saveToLocal();
+    }
+  }
+
+  function resetAttendance() {
+    appData.players.forEach(p => p.present = true);
+    saveToLocal();
+  }
+
+  function recordSessionAttendance() {
+    const presentCount = appData.players.filter(p => p.present !== false).length;
+    const missedCount = appData.players.length - presentCount;
+
+    if (!confirm(`Lagre denne treningen i statistikken?\n\nDeltatt: ${presentCount}\nFravær: ${missedCount}`)) return;
+
+    // Lagre øyeblikksbilde i tilfelle man vil angre
+    appData.lastSessionSnapshot = JSON.parse(JSON.stringify(appData.players));
+    appData.totalSessions += 1;
+
+    appData.players.forEach(p => {
+      if (typeof p.attended !== "number") p.attended = 0;
+      if (typeof p.missed !== "number") p.missed = 0;
+
+      if (p.present !== false) {
+        p.attended += 1;
+      } else {
+        p.missed += 1;
+      }
+      // Nullstill til neste trening
+      p.present = true;
+    });
+
+    saveToLocal();
+    alert("Treningen er lagret i statistikken!");
+  }
+
+  function undoLastSession() {
+    if (!appData.lastSessionSnapshot || appData.totalSessions <= 0) return;
+    if (!confirm("Vil du angre den siste lagrede treningen?")) return;
+
+    appData.players = appData.lastSessionSnapshot;
+    appData.lastSessionSnapshot = null;
+    appData.totalSessions -= 1;
+    saveToLocal();
   }
 
   function selectGroup(groupNum) {
@@ -456,7 +685,10 @@
       id: Date.now(),
       name: name,
       level: Number(levelInput.value),
-      group: 0
+      group: 0,
+      present: true,
+      attended: 0,
+      missed: 0
     });
     nameInput.value = "";
     saveToLocal();
@@ -484,12 +716,59 @@
     saveToLocal();
   }
 
+  function buildScheduleHTML(numTeams) {
+    const schedules = {
+      2: [
+        { round: "Kampserie", matches: ["Bane 1: Lag 1 – Lag 2"], pause: null }
+      ],
+      3: [
+        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2"], pause: "Lag 3" },
+        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3"], pause: "Lag 2" },
+        { round: "Runde 3", matches: ["Bane 1: Lag 2 – Lag 3"], pause: "Lag 1" }
+      ],
+      4: [
+        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: null },
+        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 2 – Lag 4"], pause: null },
+        { round: "Runde 3", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 2 – Lag 3"], pause: null }
+      ],
+      5: [
+        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: "Lag 5" },
+        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 2 – Lag 5"], pause: "Lag 4" },
+        { round: "Runde 3", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 3 – Lag 5"], pause: "Lag 2" },
+        { round: "Runde 4", matches: ["Bane 1: Lag 1 – Lag 5", "Bane 2: Lag 2 – Lag 4"], pause: "Lag 3" },
+        { round: "Runde 5", matches: ["Bane 1: Lag 2 – Lag 3", "Bane 2: Lag 4 – Lag 5"], pause: "Lag 1" }
+      ],
+      6: [
+        { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2", "Bane 2: Lag 3 – Lag 4"], pause: "Lag 5 & 6 (eller Bane 3: Lag 5 – Lag 6)" },
+        { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3", "Bane 2: Lag 5 – Lag 6"], pause: "Lag 2 & 4 (eller Bane 3: Lag 2 – Lag 4)" },
+        { round: "Runde 3", matches: ["Bane 1: Lag 2 – Lag 5", "Bane 2: Lag 4 – Lag 6"], pause: "Lag 1 & 3 (eller Bane 3: Lag 1 – Lag 3)" },
+        { round: "Runde 4", matches: ["Bane 1: Lag 1 – Lag 4", "Bane 2: Lag 2 – Lag 6"], pause: "Lag 3 & 5 (eller Bane 3: Lag 3 – Lag 5)" },
+        { round: "Runde 5", matches: ["Bane 1: Lag 1 – Lag 6", "Bane 2: Lag 3 – Lag 5"], pause: "Lag 2 & 4 (eller Bane 3: Lag 2 – Lag 4)" }
+      ]
+    };
+
+    const rounds = schedules[numTeams] || [];
+    return `
+      <div class="schedule-box">
+        <h4 style="margin-bottom:8px; color:#14532d;">⚽ Forslag til kampoppsett (${numTeams} lag)</h4>
+        ${rounds.map(r => `
+          <div class="round-row">
+            <strong>${r.round}:</strong> ${r.matches.join(" &nbsp;|&nbsp; ")}
+            ${r.pause ? `<span class="badge badge-pause" style="margin-left:6px;">Pause: ${r.pause}</span>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
   function generateTeams() {
     const source = document.getElementById("gen-source").value;
     const numTeams = Number(document.getElementById("gen-count").value);
 
     let pool = [...appData.players];
-    if (source !== "all") {
+    if (source === "present") {
+      pool = pool.filter(p => p.present !== false);
+    } else if (source !== "all") {
       pool = pool.filter(p => Number(p.group) === Number(source));
     }
 
@@ -520,6 +799,8 @@
         </div>
       `;
     }).join("");
+
+    document.getElementById("generated-schedule-output").innerHTML = buildScheduleHTML(numTeams);
   }
 
   function loadCoachFields() {
@@ -557,15 +838,63 @@
     document.getElementById("display-today-title").innerText = appData.todaySession.title;
     document.getElementById("display-today-desc").innerText = appData.todaySession.description;
 
+    // Oppmøtevisning
+    const totalCount = appData.players.length;
+    const presentCount = appData.players.filter(p => p.present !== false).length;
+    document.getElementById("att-summary-count").innerText = `${presentCount} / ${totalCount}`;
+    document.getElementById("total-sessions-count").innerText = appData.totalSessions;
+    document.getElementById("stats-sessions-badge").innerText = `${appData.totalSessions} treninger registrert`;
+    document.getElementById("total-players-badge").innerText = totalCount;
+
+    const undoBtn = document.getElementById("undo-session-btn");
+    undoBtn.style.display = appData.lastSessionSnapshot ? "inline-block" : "none";
+
+    const attList = document.getElementById("attendance-list");
+    attList.innerHTML = appData.players.map(p => {
+      const isPresent = p.present !== false;
+      return `
+        <div class="att-item ${isPresent ? "" : "absent"}" onclick="toggleAttendance(${p.id})">
+          <span>${p.name}</span>
+          <span>${isPresent ? "✓" : "✕"}</span>
+        </div>
+      `;
+    }).join("");
+
+    // Oppmøtestatistikk-tabell
+    const statsBody = document.getElementById("attendance-stats-body");
+    statsBody.innerHTML = appData.players.map(p => {
+      const attended = p.attended || 0;
+      const missed = p.missed || 0;
+      const total = attended + missed;
+      const pct = total > 0 ? Math.round((attended / total) * 100) : 0;
+      let pctClass = "pct-mid";
+      if (total === 0) pctClass = "";
+      else if (pct >= 80) pctClass = "pct-high";
+      else if (pct < 50) pctClass = "pct-low";
+
+      return `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${total}</td>
+          <td style="color:#166534; font-weight:600;">${attended}</td>
+          <td style="color:#991b1b;">${missed}</td>
+          <td><span class="badge ${pctClass}">${total > 0 ? pct + "%" : "-"}</span></td>
+        </tr>
+      `;
+    }).join("");
+
+    // Antall på gruppekort
     [1, 2, 3].forEach(g => {
       const count = appData.players.filter(p => Number(p.group) === g).length;
       document.getElementById(`g${g}-count`).innerText = `${count} spillere`;
     });
 
+    // Månedens tema
     document.getElementById("display-month-name").innerText = appData.month.name;
     document.getElementById("display-month-theme").innerText = appData.month.theme;
     document.getElementById("display-month-moments").innerText = appData.month.moments;
 
+    // Spillerliste hos hovedtrener
     const coachList = document.getElementById("coach-player-list");
     coachList.innerHTML = appData.players.map(p => `
       <div class="player-row">
