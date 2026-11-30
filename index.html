@@ -27,6 +27,13 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
     header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+    .sync-pill {
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
     nav {
       display: flex;
       background: #002244;
@@ -182,14 +189,8 @@
       border-bottom: 1px solid var(--border);
       text-align: center;
     }
-    .stats-table th:first-child, .stats-table td:first-child {
-      text-align: left;
-    }
-    .stats-table th {
-      background: #f8fafc;
-      font-weight: 700;
-      color: var(--primary);
-    }
+    .stats-table th:first-child, .stats-table td:first-child { text-align: left; }
+    .stats-table th { background: #f8fafc; font-weight: 700; color: var(--primary); }
     .team-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -226,7 +227,7 @@
 
 <header>
   <h1>⚽ IL Bjarg 2014</h1>
-  <span style="font-size: 0.85rem; opacity: 0.9;">75 min økter • 12–13 år</span>
+  <span id="sync-status" class="sync-pill">🟡 Kobler til...</span>
 </header>
 
 <nav>
@@ -370,7 +371,7 @@
       <!-- DAGENS ØKT PUBLISERING -->
       <div class="card" style="border-left: 4px solid var(--primary);">
         <h3>1. Publiser "Dagens økt" på hovedsiden</h3>
-        <p class="muted">Dette vises når trenerne trykker på «Dagens økt» øverst på forsiden.</p>
+        <p class="muted">Oppdateres umiddelbart på alle trenernes telefoner.</p>
         <label><strong>Overskrift / Fokus for dagens økt:</strong></label>
         <input type="text" id="edit-today-title" />
         <label><strong>Kort forklaring (Skadefri + Possession/pasning + spill):</strong></label>
@@ -453,20 +454,15 @@
         <button class="btn" onclick="saveContent()">Lagre økter og tema</button>
       </div>
 
-      <!-- SYNC / EKSPORT TIL GITHUB -->
-      <div class="card" style="background:#fffbeb; border-color:#fde68a;">
-        <h3>6. Del oppdateringer med de andre trenerne (GitHub Sync)</h3>
-        <p class="muted">Trykk på knappen under og erstatt <code>DEFAULT_DATA</code> øverst i scriptet på GitHub for at alle trenere skal se siste oppdatering.</p>
-        <button class="btn btn-secondary" onclick="exportData()">Kopier oppdatert kode til GitHub</button>
-        <textarea id="export-box" rows="4" class="hidden" style="margin-top:10px; font-family:monospace; font-size:0.8rem;"></textarea>
-      </div>
-
     </div>
   </div>
 
 </div>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
   // ==========================================
   // STANDARDDATA (49 spillere for IL Bjarg 2014)
   // ==========================================
@@ -541,58 +537,115 @@
   };
 
   // ==========================================
-  // APP-LOGIKK
+  // AUTOMATISK FIREBASE-TILKOBLING FOR bjarg-2014
   // ==========================================
   const COACH_PASS = "Bjarg130983";
-  let appData = JSON.parse(localStorage.getItem("bjarg2014_v5")) || DEFAULT_DATA;
-  if (typeof appData.totalSessions !== "number") appData.totalSessions = 0;
-
+  let appData = JSON.parse(localStorage.getItem("bjarg2014_v6")) || JSON.parse(JSON.stringify(DEFAULT_DATA));
   let currentGroup = 1;
   let currentDay = "tirsdag";
+  let dbRef = null;
+  let isCoachLoggedIn = false;
 
-  function saveToLocal() {
-    localStorage.setItem("bjarg2014_v5", JSON.stringify(appData));
-    renderAll();
+  const statusEl = document.getElementById("sync-status");
+
+  async function connectFirebase() {
+    const candidates = [
+      "https://bjarg-2014-default-rtdb.europe-west1.firebasedatabase.app",
+      "https://bjarg-2014-default-rtdb.firebaseio.com",
+      "https://bjarg-2014-default-rtdb.asia-southeast1.firebasedatabase.app"
+    ];
+
+    let activeUrl = null;
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url + "/.json");
+        if (res.ok) {
+          activeUrl = url;
+          break;
+        }
+      } catch (e) {}
+    }
+
+    if (!activeUrl) {
+      statusEl.innerText = "🔴 Sjekk Firebase Rules";
+      return;
+    }
+
+    const firebaseApp = initializeApp({ databaseURL: activeUrl });
+    const db = getDatabase(firebaseApp);
+    dbRef = ref(db, "bjarg2014_data");
+
+    onValue(dbRef, (snapshot) => {
+      const cloudData = snapshot.val();
+      if (cloudData) {
+        appData = cloudData;
+        if (!appData.players) appData.players = [];
+        localStorage.setItem("bjarg2014_v6", JSON.stringify(appData));
+        statusEl.innerText = "🟢 Live sync";
+        renderAll();
+        if (isCoachLoggedIn) loadCoachFields();
+      } else {
+        set(dbRef, appData);
+        statusEl.innerText = "🟢 Live sync";
+      }
+    }, () => {
+      statusEl.innerText = "🔴 Sync-feil (sjekk Rules)";
+    });
   }
 
-  function showTab(tab) {
+  connectFirebase();
+
+  function saveData() {
+    localStorage.setItem("bjarg2014_v6", JSON.stringify(appData));
+    renderAll();
+    if (dbRef) {
+      statusEl.innerText = "🟡 Lagrer...";
+      set(dbRef, appData)
+        .then(() => { statusEl.innerText = "🟢 Live sync"; })
+        .catch(() => { statusEl.innerText = "🔴 Kunne ikke lagre i sky"; });
+    }
+  }
+
+  // ==========================================
+  // FUNKSJONER (EKSPONERT TIL HTML)
+  // ==========================================
+  window.showTab = function(tab) {
     ["groups", "month", "headcoach"].forEach(t => {
       document.getElementById("tab-" + t).classList.add("hidden");
       document.getElementById("nav-" + t).classList.remove("active");
     });
     document.getElementById("tab-" + tab).classList.remove("hidden");
     document.getElementById("nav-" + tab).classList.add("active");
-  }
+  };
 
-  function toggleSection(cardId, arrowId) {
+  window.toggleSection = function(cardId, arrowId) {
     const card = document.getElementById(cardId);
     const arrow = document.getElementById(arrowId);
     card.classList.toggle("hidden");
     arrow.innerText = card.classList.contains("hidden") ? "▼" : "▲";
-  }
+  };
 
-  function toggleAttendance(id) {
+  window.toggleAttendance = function(id) {
     const player = appData.players.find(p => p.id === id);
     if (player) {
       player.present = player.present === false ? true : false;
-      saveToLocal();
+      saveData();
     }
-  }
+  };
 
-  function resetAttendance() {
+  window.resetAttendance = function() {
     appData.players.forEach(p => p.present = true);
-    saveToLocal();
-  }
+    saveData();
+  };
 
-  function recordSessionAttendance() {
+  window.recordSessionAttendance = function() {
     const presentCount = appData.players.filter(p => p.present !== false).length;
     const missedCount = appData.players.length - presentCount;
 
     if (!confirm(`Lagre denne treningen i statistikken?\n\nDeltatt: ${presentCount}\nFravær: ${missedCount}`)) return;
 
-    // Lagre øyeblikksbilde i tilfelle man vil angre
     appData.lastSessionSnapshot = JSON.parse(JSON.stringify(appData.players));
-    appData.totalSessions += 1;
+    appData.totalSessions = (appData.totalSessions || 0) + 1;
 
     appData.players.forEach(p => {
       if (typeof p.attended !== "number") p.attended = 0;
@@ -603,38 +656,37 @@
       } else {
         p.missed += 1;
       }
-      // Nullstill til neste trening
       p.present = true;
     });
 
-    saveToLocal();
-    alert("Treningen er lagret i statistikken!");
-  }
+    saveData();
+    alert("Treningen er lagret i statistikken og synkronisert med alle trenere!");
+  };
 
-  function undoLastSession() {
+  window.undoLastSession = function() {
     if (!appData.lastSessionSnapshot || appData.totalSessions <= 0) return;
     if (!confirm("Vil du angre den siste lagrede treningen?")) return;
 
     appData.players = appData.lastSessionSnapshot;
     appData.lastSessionSnapshot = null;
     appData.totalSessions -= 1;
-    saveToLocal();
-  }
+    saveData();
+  };
 
-  function selectGroup(groupNum) {
+  window.selectGroup = function(groupNum) {
     currentGroup = groupNum;
     document.getElementById("group-detail").classList.remove("hidden");
     renderGroupDetail();
-  }
+  };
 
-  function selectDay(day) {
+  window.selectDay = function(day) {
     currentDay = day;
     ["tirsdag", "onsdag", "fredag"].forEach(d => {
       document.getElementById("btn-day-" + d).classList.remove("active");
     });
     document.getElementById("btn-day-" + day).classList.add("active");
     renderGroupDetail();
-  }
+  };
 
   function renderGroupDetail() {
     const groupPlayers = appData.players.filter(p => Number(p.group) === currentGroup);
@@ -657,25 +709,26 @@
     }
   }
 
-  function loginCoach() {
+  window.loginCoach = function() {
     const pass = document.getElementById("coach-password").value;
     if (pass === COACH_PASS) {
+      isCoachLoggedIn = true;
       document.getElementById("coach-login").classList.add("hidden");
       document.getElementById("coach-dashboard").classList.remove("hidden");
       loadCoachFields();
     } else {
       alert("Feil passord!");
     }
-  }
+  };
 
-  function saveTodaySession() {
+  window.saveTodaySession = function() {
     appData.todaySession.title = document.getElementById("edit-today-title").value;
     appData.todaySession.description = document.getElementById("edit-today-desc").value;
-    saveToLocal();
-    alert("Dagens økt er lagt ut på hovedsiden!");
-  }
+    saveData();
+    alert("Dagens økt er lagt ut for alle trenere!");
+  };
 
-  function addPlayer() {
+  window.addPlayer = function() {
     const nameInput = document.getElementById("new-player-name");
     const levelInput = document.getElementById("new-player-level");
     const name = nameInput.value.trim();
@@ -691,36 +744,34 @@
       missed: 0
     });
     nameInput.value = "";
-    saveToLocal();
-  }
+    saveData();
+  };
 
-  function updatePlayerGroup(id, newGroup) {
+  window.updatePlayerGroup = function(id, newGroup) {
     const player = appData.players.find(p => p.id === id);
     if (player) {
       player.group = Number(newGroup);
-      saveToLocal();
+      saveData();
     }
-  }
+  };
 
-  function updatePlayerLevel(id, newLevel) {
+  window.updatePlayerLevel = function(id, newLevel) {
     const player = appData.players.find(p => p.id === id);
     if (player) {
       player.level = Number(newLevel);
-      saveToLocal();
+      saveData();
     }
-  }
+  };
 
-  function deletePlayer(id) {
+  window.deletePlayer = function(id) {
     if (!confirm("Fjerne spilleren?")) return;
     appData.players = appData.players.filter(p => p.id !== id);
-    saveToLocal();
-  }
+    saveData();
+  };
 
   function buildScheduleHTML(numTeams) {
     const schedules = {
-      2: [
-        { round: "Kampserie", matches: ["Bane 1: Lag 1 – Lag 2"], pause: null }
-      ],
+      2: [{ round: "Kampserie", matches: ["Bane 1: Lag 1 – Lag 2"], pause: null }],
       3: [
         { round: "Runde 1", matches: ["Bane 1: Lag 1 – Lag 2"], pause: "Lag 3" },
         { round: "Runde 2", matches: ["Bane 1: Lag 1 – Lag 3"], pause: "Lag 2" },
@@ -761,7 +812,7 @@
     `;
   }
 
-  function generateTeams() {
+  window.generateTeams = function() {
     const source = document.getElementById("gen-source").value;
     const numTeams = Number(document.getElementById("gen-count").value);
 
@@ -801,7 +852,7 @@
     }).join("");
 
     document.getElementById("generated-schedule-output").innerHTML = buildScheduleHTML(numTeams);
-  }
+  };
 
   function loadCoachFields() {
     document.getElementById("edit-today-title").value = appData.todaySession.title;
@@ -814,36 +865,26 @@
     document.getElementById("edit-month-moments").value = appData.month.moments;
   }
 
-  function saveContent() {
+  window.saveContent = function() {
     appData.sessions.tirsdag = document.getElementById("edit-tirsdag").value;
     appData.sessions.onsdag = document.getElementById("edit-onsdag").value;
     appData.sessions.fredag = document.getElementById("edit-fredag").value;
     appData.month.name = document.getElementById("edit-month-name").value;
     appData.month.theme = document.getElementById("edit-month-theme").value;
     appData.month.moments = document.getElementById("edit-month-moments").value;
-    saveToLocal();
-    alert("Endringer lagret!");
-  }
-
-  function exportData() {
-    const box = document.getElementById("export-box");
-    box.classList.remove("hidden");
-    box.value = "const DEFAULT_DATA = " + JSON.stringify(appData, null, 2) + ";";
-    box.select();
-    navigator.clipboard.writeText(box.value);
-    alert("Kode kopiert! Lim den inn over DEFAULT_DATA i index.html på GitHub.");
-  }
+    saveData();
+    alert("Endringer lagret og synkronisert!");
+  };
 
   function renderAll() {
     document.getElementById("display-today-title").innerText = appData.todaySession.title;
     document.getElementById("display-today-desc").innerText = appData.todaySession.description;
 
-    // Oppmøtevisning
     const totalCount = appData.players.length;
     const presentCount = appData.players.filter(p => p.present !== false).length;
     document.getElementById("att-summary-count").innerText = `${presentCount} / ${totalCount}`;
-    document.getElementById("total-sessions-count").innerText = appData.totalSessions;
-    document.getElementById("stats-sessions-badge").innerText = `${appData.totalSessions} treninger registrert`;
+    document.getElementById("total-sessions-count").innerText = appData.totalSessions || 0;
+    document.getElementById("stats-sessions-badge").innerText = `${appData.totalSessions || 0} treninger registrert`;
     document.getElementById("total-players-badge").innerText = totalCount;
 
     const undoBtn = document.getElementById("undo-session-btn");
@@ -860,7 +901,6 @@
       `;
     }).join("");
 
-    // Oppmøtestatistikk-tabell
     const statsBody = document.getElementById("attendance-stats-body");
     statsBody.innerHTML = appData.players.map(p => {
       const attended = p.attended || 0;
@@ -883,18 +923,15 @@
       `;
     }).join("");
 
-    // Antall på gruppekort
     [1, 2, 3].forEach(g => {
       const count = appData.players.filter(p => Number(p.group) === g).length;
       document.getElementById(`g${g}-count`).innerText = `${count} spillere`;
     });
 
-    // Månedens tema
     document.getElementById("display-month-name").innerText = appData.month.name;
     document.getElementById("display-month-theme").innerText = appData.month.theme;
     document.getElementById("display-month-moments").innerText = appData.month.moments;
 
-    // Spillerliste hos hovedtrener
     const coachList = document.getElementById("coach-player-list");
     coachList.innerHTML = appData.players.map(p => `
       <div class="player-row">
